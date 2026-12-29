@@ -1,0 +1,7 @@
+# CrFish   /   Marin   •   Citizens
+# ───────────────────────────────────────────
+auto-place: true
+name: Marin
+bubble: '[ • • • ]'
+aura: true
+range: 6
