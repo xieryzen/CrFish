@@ -1,0 +1,43 @@
+# CrFish   /   Fish   •   Coins per kilogram
+# ───────────────────────────────────────────
+sell:
+  carp_fish: 100
+  crab: 90
+  eel_fish: 115
+  haddock_fish: 105
+  sardine_fish: 80
+  tuna_fish: 130
+  angel_fish: 220
+  betta_fish: 200
+  butterfly_fish: 210
+  discus_fish: 230
+  gourami_fish: 240
+  koi_fish: 250
+  pink_seahorse: 260
+  cardinal_fish: 400
+  gold_crab: 450
+  jellyfish: 375
+  lion_fish: 500
+  purple_butterfly_fish: 475
+  purple_eel: 525
+  green_seahorse: 550
+  bluetang_fish: 850
+  ice_jellyfish: 900
+  ice_seahorse: 950
+  octopus: 1000
+  piranha: 800
+  prism_angel_fish: 1100
+  prism_eel: 1200
+  crimson_gourami_fish: 1750
+  fire_jellyfish: 1900
+  fire_seahorse: 2000
+  lava_betta_fish: 2250
+  obsidian_piranha: 2500
+  purple_tang_fish: 1600
+  warped_eel: 2100
+  gold_octopus: 8000
+  oyster: 5000
+  sea_turtle: 6500
+  shark: 10000
+  starfish: 5500
+  stingray: 7500

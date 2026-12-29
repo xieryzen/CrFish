@@ -1,0 +1,6 @@
+# CrFish   /   World clock   •   ticks from sunrise
+# ───────────────────────────────────────────
+day: 3000
+sunset: 11000
+night: 13000
+weather: true

@@ -1,0 +1,10 @@
+# CrFish   /   Bait   •   Coins per unit
+# ───────────────────────────────────────────
+shop:
+  start: 500
+buy:
+  fly_bait: 25
+  hook: 35
+  worm_bait: 50
+  ultra_worm_bait: 100
+  larvae: 40
