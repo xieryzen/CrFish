@@ -28,6 +28,9 @@ final class Market implements Listener {
     }
     boolean ours(NPC npc){return npc.getUniqueId().toString().equals(data.getString("uuid"));}
     void dress(NPC npc){
+        // Clean up only a legacy trait left on this CrFish merchant.
+        var legacy = net.citizensnpcs.trait.versioned.MannequinTrait.class;
+        if(npc.hasTrait(legacy)) npc.removeTrait(legacy);
         if(npc.getOrAddTrait(net.citizensnpcs.api.trait.trait.MobType.class).getType()!=EntityType.MANNEQUIN)npc.setBukkitEntityType(EntityType.MANNEQUIN);
         if(!npc.isSpawned())return;
         var skin=npc.getOrAddTrait(net.citizensnpcs.trait.SkinTrait.class);
@@ -37,7 +40,14 @@ final class Market implements Listener {
         gear.set(net.citizensnpcs.api.trait.trait.Equipment.EquipmentSlot.HAND,new org.bukkit.inventory.ItemStack(Material.FISHING_ROD));
         var look=npc.getOrAddTrait(net.citizensnpcs.trait.LookClose.class);
         look.setRange(Math.clamp(settings.getInt("range",6),2,16));look.setRealisticLooking(true);look.lookClose(true);
-        var body=npc.getOrAddTrait(net.citizensnpcs.trait.versioned.MannequinTrait.class);body.setHideDescription(true);body.setImmovable(true);
+        applyBody(npc.getEntity());
+    }
+    static void applyBody(Entity entity){
+        // Paper 1.21.11 supports nullable descriptions directly. Avoid Citizens b4221 MannequinTrait.run().
+        if(entity instanceof Mannequin body){
+            body.setDescription(null);
+            body.setImmovable(true);
+        }
     }
     int beat;
     void ambient(){
