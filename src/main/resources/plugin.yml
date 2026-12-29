@@ -1,0 +1,29 @@
+name: CrFish
+version: 1.0.0-rc.1
+api-version: '1.21.11'
+main: studio.hexnity.CrFish
+author: Xiero
+softdepend: [Citizens, Geyser-Spigot, floodgate]
+commands:
+  fish:
+    description: Open the fishing market
+    usage: /fish
+permissions:
+  crfish.use:
+    default: true
+  crfish.sell:
+    default: true
+  crfish.give:
+    default: op
+  crfish.reload:
+    default: op
+  crfish.npc:
+    default: op
+  crfish.admin:
+    default: op
+    children:
+      crfish.use: true
+      crfish.sell: true
+      crfish.npc: true
+      crfish.give: true
+      crfish.reload: true
