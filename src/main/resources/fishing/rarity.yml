@@ -1,0 +1,9 @@
+# CrFish   /   Relative weights for eligible tiers
+# ───────────────────────────────────────────
+weights:
+  Bronze: 550
+  Silver: 270
+  Gold: 120
+  Diamond: 45
+  Platinum: 14
+  Mythical: 1

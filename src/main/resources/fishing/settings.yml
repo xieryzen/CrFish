@@ -1,0 +1,7 @@
+# CrFish   /   Controls   •   BOTH, SPACE, RIGHT_CLICK
+# ───────────────────────────────────────────
+controls: BOTH
+hud-size: large
+bait-speed:
+  min-wait-ticks: 30
+  max-wait-ticks: 60

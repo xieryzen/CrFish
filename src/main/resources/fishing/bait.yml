@@ -1,0 +1,8 @@
+# CrFish   /   Catalog   •   Keep ID order for inventory compatibility
+# ───────────────────────────────────────────
+bait:
+- fly_bait/Fly Bait/bait
+- hook/Hook/bait
+- worm_bait/Worm Bait/bait
+- ultra_worm_bait/Ultra Worm Bait/bait
+- larvae/Larvae/bait
