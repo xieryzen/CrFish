@@ -8,105 +8,167 @@
   <a href="https://github.com/xieryzen/CrFish/releases/tag/v1.0.0-rc.1"><img width="29%" src="docs/media/release.svg" alt="Semua aset rilis dan checksum"></a>
 </p>
 <p align="center">
-  <a href="#instalasi">Instalasi</a> &nbsp; · &nbsp; <a href="#pemain">Cara bermain</a> &nbsp; · &nbsp; <a href="#admin">Admin</a> &nbsp; · &nbsp; <a href="#pengaturan">Konfigurasi</a>
+  <a href="#instalasi">Instalasi</a> &nbsp; · &nbsp; <a href="#cara-bermain">Cara bermain</a> &nbsp; · &nbsp; <a href="#admin">Admin</a> &nbsp; · &nbsp; <a href="#konfigurasi">Konfigurasi</a>
 </p>
 
 ## Fish Shop
 
-Buka `/fish` atau temui Marin jika NPC sudah dipasang. Pilih satu dari **5 umpan**, tarik saat indikator hijau, lalu cek harga tangkapan berdasarkan beratnya. Toko 54 slot mengikuti waktu dan cuaca dunia.
+Buka `/fish` atau temui **Marin** untuk membeli umpan, menjual ikan, dan melihat koleksi. Tampilan toko mengikuti waktu dan cuaca di dunia Minecraft. Ketiga tab selalu tersedia.
 
 <p align="center">
   <img src="docs/media/dawn.png" width="32%" alt="Buy saat pagi dengan lima umpan dari harga terendah">
   <img src="docs/media/dusk.png" width="32%" alt="Sell saat senja dengan kelompok Bronze hingga Gold">
   <img src="docs/media/night.png" width="32%" alt="Codex saat malam dengan kelompok Diamond hingga Mythical">
 </p>
-<p align="center"><sub>Simulasi dari resource pack RC.1 dengan saldo contoh. Tampilan dalam game masih perlu diuji.</sub></p>
+<p align="center"><sub>Simulasi dari resource pack RC.1 dengan saldo contoh. Klik gambar untuk memperbesar.</sub></p>
 
-| Buy · Pagi | Sell · Senja | Codex · Malam |
-|---|---|---|
-| Pilih umpan mulai 25 koin. | Cek berat dan total sebelum menjual. | Jelajahi 40 tangkapan dalam 6 tier. |
-
-Semua tab tersedia sepanjang hari. Klik gambar untuk memperbesar.
+| Buy | Sell | Codex |
+|:---|:---|:---|
+| 5 jenis umpan mulai 25 koin | Harga jual sesuai berat ikan | 40 tangkapan dalam 6 tingkat kelangkaan |
 
 > [!IMPORTANT]
-> **RC.1 untuk server uji.** JAR dikompilasi dengan definisi API pengganti. Integrasi langsung dengan Paper, Citizens dan Geyser belum diverifikasi.
+> **Gunakan RC.1 di server uji.** JAR ini dibuat dengan definisi API pengganti. Tampilan dalam game dan integrasi dengan Paper, Citizens, serta Geyser masih perlu diuji.
 
 ## Instalasi
 
-1. Stop server. Backup folder CrFish, Citizens, Geyser dan data pemain.
-2. Untuk server 0.9.7, pindahkan JAR CrFish lama keluar dari plugins. Biarkan data lama tetap di tempatnya. Ekstrak **Update** di /home/container. Untuk instalasi baru saja, ekstrak **Pterodactyl**. Jangan memasang keduanya.
-3. Gunakan satu Citizens saja untuk Marin. Paket lengkap menyertakan Citizens 2.0.43-b4221. Tanpa Citizens, gunakan /fish. Geyser dan Floodgate opsional dan tidak disertakan. Folder Geyser-Spigot berisi aset kompatibilitas.
-4. Sisakan pack Java dalam bentuk ZIP. Buka alokasi TCP 8127 untuk server pack bawaan, atau gunakan URL HTTPS di pack/delivery.yml. Jika memakai URL sendiri, unggah ulang pack terbaru.
-5. Start server. Terima pack Java, jalankan /fish dan cek /fish npc. Gunakan /fish npc here hanya untuk menempatkan Marin jika diperlukan.
+**Pilih satu paket** dari tombol di atas.
 
-## Pemain
-
-| Command | Fungsi |
-|---|---|
-| /fish | Toko 54 slot. Klik banner untuk pengaturan, panduan, statistik dan ukuran HUD. |
-| `/fish sell hand` | Langsung menjual seluruh tumpukan ikan CrFish di tangan utama. |
-| `/fish sell all` | Langsung menjual seluruh ikan CrFish di inventory, hotbar dan offhand. |
-| `/fish help` | Panduan singkat |
-
-**Mulai memancing.** Beli umpan dari Buy. Lempar kail dengan joran di tangan utama. Satu umpan terpakai tiap lemparan bila tersedia. Tanpa umpan hanya tier Bronze. Saat indikator hijau, tarik empat kali. Dalam mode BOTH, gunakan lompat atau klik kanan. Spectator memakai /fish cast dengan target air maksimal 12 blok dan tombol lompat.
-
-Sell dan Codex berisi tiga baris ikan per halaman. Pilih ikan lalu jumlah. Cek total sebelum konfirmasi. Pindahkan ikan dari offhand ke inventory untuk menjual lewat GUI. Dari Codex, tombol jual membuka Sell dahulu. Harga jual mengikuti berat dan dibulatkan per ikan.
-
-Kompatibilitas lama tetap tersedia melalui /fish shop, /fish codex, /fish sell inv, /fish buy, /fish hud, /fish cast, /fish pack dan /fish bait. Pembelian langsung memotong koin tanpa konfirmasi.
-
-## Admin
-
-| Command | Permission | Fungsi |
+| Kondisi server | Paket | Sebelum ekstraksi |
 |---|---|---|
-| `/fish admin` | `crfish.admin` | Panel pintasan admin |
-| `/fish npc here` | `crfish.npc` | Buat atau pindahkan Marin ke posisi admin |
-| `/fish reload` | `crfish.reload` | Muat ulang harga, dialog, bahasa, kontrol dan tema. Restart untuk katalog, pack dan pengaturan fisik NPC. |
-| `/fish give <player> <id> [jumlah]` | `crfish.give` | Beri 1–64 item. Ikan pemberian admin berukuran 50 cm. |
+| Belum memakai CrFish | **Instalasi baru** | Cek apakah Citizens sudah terpasang. |
+| Memakai CrFish 0.9.7 | **Update 0.9.7** | Pindahkan JAR CrFish lama keluar dari `plugins/`. Biarkan folder datanya tetap di tempat. |
 
-Pemain mendapatkan crfish.use dan crfish.sell secara bawaan. Empat permission admin bawaan OP. crfish.admin mencakup seluruh akses. Contoh uji di server staging dengan /fish give Xiero larvae 3.
-
-## Pengaturan
+1. **Matikan server** dan cadangkan JAR, konfigurasi plugin, serta data pemain.
+2. **Unggah ZIP** ke `/home/container/` di Pterodactyl, lalu pilih **Unarchive**. Biarkan `CrFish-Pack.zip` tetap terkompresi.
+3. **Atur resource pack.** Gunakan alokasi TCP `8127` atau masukkan URL HTTPS pack terbaru di `plugins/CrFish/pack/delivery.yml`.
+4. **Nyalakan server**, terima resource pack di Java, lalu buka `/fish` untuk memeriksa toko.
 
 <details>
-<summary><strong>Struktur folder, bahasa, harga dan migrasi</strong></summary>
+<summary><strong>Marin, Citizens, dan dukungan Bedrock</strong></summary>
 
-
-Semua jalur di bawah relatif terhadap plugins/CrFish/. Cukup ubah file yang diperlukan.
-
-| File | Isi |
-|---|---|
-| config.yml | Bahasa server en, id, ms, es, pt. Biarkan schema tetap 1. |
-| fishing/settings.yml | Kontrol BOTH, SPACE atau RIGHT_CLICK, HUD dan waktu tunggu |
-| fishing/bait.yml | 5 umpan. Pertahankan urutan ID karena terhubung dengan tabel tangkapan. |
-| fishing/fish.yml | 40 tangkapan, maksimal 7 per tier. Setiap 8 ID berturut-turut terhubung ke satu umpan. |
-| fishing/rarity.yml | Bobot undian per tier |
-| shop/buy.yml | Harga umpan dan saldo awal pemain baru |
-| shop/sell.yml | Harga jual per kilogram |
-| shop/display.yml | Waktu dunia saat tema berubah dan opsi cuaca |
-| npc/marin.yml | Nama, aura, penempatan, jarak pandang dan tanda bicara |
-| npc/dialogue/ | Dialog Marin dalam 5 bahasa |
-| lang/ | Pesan dan nama item |
-| pack/ | CrFish-Pack.zip dan delivery.yml |
-| data/ | ID NPC. Dibuat saat NPC ditempatkan. |
-| backups/ | Salinan file lama saat migrasi 0.9.7 |
-
-Saldo dan statistik tersimpan di data pemain. Statistik dimulai sejak versi ini. Migrasi menggunakan BOTH dan menyimpan kontrol lama di cadangan. Nama item dan pesan yang telah diubah di lang/ dipertahankan. Sesuaikan petunjuk lokal lama jika perlu. Pack kustom lama dicadangkan dan perlu digabungkan manual jika sudah dimodifikasi.
+- **Citizens** diperlukan untuk Marin. Paket instalasi baru menyertakan versi `2.0.43-b4221`. Pastikan hanya satu JAR Citizens yang aktif.
+- **Marin** dapat diperiksa dengan `/fish npc`. Berdirilah di lokasi yang diinginkan, lalu jalankan `/fish npc here` untuk membuat atau memindahkannya.
+- **Java dengan pack** menampilkan GUI khusus, skin, dan potret Marin. Dialog muncul di chat dan Action Bar tanpa suara manusia.
+- **Bedrock dan Java tanpa pack** memakai menu sederhana. Tampilan dan interaksi Marin di Bedrock bergantung pada Geyser. Pemain tetap bisa membuka toko lewat `/fish`.
+- **Geyser dan Floodgate** bersifat opsional dan perlu dipasang terpisah. Folder `Geyser-Spigot/` hanya berisi aset kompatibilitas.
 
 </details>
 
-## Sebelum membuka server
+## Cara bermain
 
-- Pastikan hanya satu JAR CrFish. Cek saldo, lokasi NPC dan harga khusus sebelum serta sesudah restart.
-- Coba waktu 1000, 6000, 12000 dan 18000 dengan cuaca cerah, hujan dan badai. Gambar cuaca berupa latar statis yang berubah sesuai dunia.
-- Coba semua tab, kedua halaman, tombol kembali, pembelian, penjualan dan percakapan. Uji HUD saat memakai kedua kontrol.
-- Java dengan pack mendapat skin Marin, potret dan GUI khusus. Percakapan memakai chat dan Action Bar. Posisi mengikuti pengaturan client. Tidak ada suara dialog manusia.
-- Bedrock dan Java tanpa pack memakai menu sederhana. Skin mannequin, efek dan interaksi NPC Bedrock bergantung pada Geyser. Toko juga bisa diakses melalui /fish.
-- Jika perlu rollback, stop server dan pulihkan backup sebelum update termasuk JAR, folder CrFish, Citizens dan data pemain. Jangan menjalankan dua versi bersamaan.
+1. **Beli umpan** di tab **Buy**. Simpan di inventaris atau hotbar.
+2. **Lempar kail** dengan joran di tangan utama. Setiap lemparan memakai satu umpan jika tersedia, termasuk saat gagal. Tanpa umpan, kamu hanya bisa mendapat ikan **Bronze**.
+3. **Tarik empat kali** saat indikator hijau. Dalam mode `BOTH`, gunakan tombol lompat atau klik kanan.
+4. **Jual tangkapan** di tab **Sell**. Pilih ikan dan jumlahnya, periksa total, lalu konfirmasi. Harga dihitung berdasarkan berat dan dibulatkan per ikan.
+
+> [!TIP]
+> Klik banner di toko untuk membuka panduan, statistik, dan pengaturan ukuran HUD.
+
+### Perintah pemain
+
+| Perintah | Fungsi |
+|---|---|
+| `/fish` | Buka toko 54 slot. |
+| `/fish help` | Tampilkan panduan singkat. |
+| `/fish sell hand` | Langsung jual satu tumpukan penuh di tangan utama. |
+| `/fish sell all` | Langsung jual semua ikan CrFish di inventaris, hotbar, dan tangan kedua. |
 
 <details>
-<summary><strong>Build Maven dan pengujian lokal</strong></summary>
+<summary><strong>Navigasi toko, mode Spectator, dan perintah lama</strong></summary>
 
+- **Sell dan Codex** menampilkan tiga baris per halaman. Tombol jual di Codex membuka tab Sell.
+- **Penjualan lewat GUI** hanya membaca ikan di inventaris dan hotbar. Pindahkan dulu ikan dari tangan kedua ke inventaris.
+- **Spectator** dapat mengarahkan pandangan ke air dalam jarak 12 blok, menjalankan `/fish cast`, lalu menarik dengan tombol lompat.
+- **Perintah lama** tetap tersedia. Gunakan `/fish shop`, `/fish codex`, `/fish sell inv`, `/fish hud`, `/fish pack`, atau `/fish bait` sesuai kebutuhan.
+- **Pembelian langsung** melalui `/fish buy` memotong saldo tanpa konfirmasi.
 
-Gunakan JDK 21 dan Maven 3.9 dengan perintah `mvn clean package`. Konfigurasi Maven untuk API asli belum diverifikasi. JAR uji RC.1 dikompilasi dengan definisi API pengganti. Ambil resource pack dan data integrasi dari ZIP distribusi. Untuk menjalankan 10 tes setelah kompilasi, gunakan `bash test.sh /lokasi/CrFish-Pack.zip` dengan jalur absolut.
+</details>
+
+## Admin
+
+Pemain otomatis mendapat `crfish.use` dan `crfish.sell`. Secara bawaan, perintah berikut tersedia untuk OP. Izin `crfish.admin` mencakup seluruh akses.
+
+| Perintah | Izin | Fungsi |
+|---|---|---|
+| `/fish admin` | `crfish.admin` | Buka panel admin. |
+| `/fish npc here` | `crfish.npc` | Tempatkan Marin di posisimu. |
+| `/fish reload` | `crfish.reload` | Muat ulang harga, dialog, bahasa, kontrol, dan tema. |
+| `/fish give <player> <id> [jumlah]` | `crfish.give` | Berikan 1–64 item. Ikan dari perintah ini berukuran 50 cm. |
+
+Contoh pemberian tiga umpan larva kepada Xiero
+
+```text
+/fish give Xiero larvae 3
+```
+
+## Konfigurasi
+
+Semua file berada di `plugins/CrFish/`. Mulai ulang server setelah mengubah katalog, resource pack, atau pengaturan fisik NPC.
+
+<details>
+<summary><strong>Bahasa, kontrol, dan tangkapan</strong></summary>
+
+| File | Pengaturan |
+|---|---|
+| `config.yml` | Bahasa server. Pilih `en`, `id`, `ms`, `es`, atau `pt`. Pertahankan nilai `schema` pada `1`. |
+| `lang/` | Pesan dan nama item. |
+| `fishing/settings.yml` | HUD, waktu tunggu, dan kontrol `BOTH`, `SPACE`, atau `RIGHT_CLICK`. |
+| `fishing/bait.yml` | Lima jenis umpan. Pertahankan urutan ID. |
+| `fishing/fish.yml` | Maksimal tujuh tangkapan per tingkat. Setiap delapan ID berurutan terhubung ke satu umpan. |
+| `fishing/rarity.yml` | Bobot peluang tiap tingkat kelangkaan. |
+
+</details>
+
+<details>
+<summary><strong>Harga, tampilan toko, dan NPC</strong></summary>
+
+| File | Pengaturan |
+|---|---|
+| `shop/buy.yml` | Harga umpan dan saldo awal pemain. |
+| `shop/sell.yml` | Harga jual per kilogram. |
+| `shop/display.yml` | Waktu pergantian tema dan pengaruh cuaca. |
+| `npc/marin.yml` | Nama, aura, lokasi, jarak pandang, dan indikator dialog. |
+| `npc/dialogue/` | Dialog Marin dalam lima bahasa. |
+| `pack/` | Resource pack Java dan pengaturan distribusi. |
+
+</details>
+
+<details>
+<summary><strong>Migrasi dari 0.9.7 dan pemulihan data</strong></summary>
+
+- Saldo dan statistik tersimpan di data pemain. Pencatatan statistik dimulai pada RC.1.
+- Folder `data/` menyimpan ID Marin setelah NPC ditempatkan.
+- Migrasi mengaktifkan `BOTH` dan menyimpan pengaturan lama di `backups/`.
+- Perubahan di `lang/` tetap tersimpan. Periksa kembali petunjuk kontrol yang pernah kamu ubah.
+- Jika pernah mengubah resource pack, gabungkan perubahan dari cadangan lama secara manual.
+
+**Untuk kembali ke versi lama**, matikan server dan pulihkan JAR, folder CrFish, Citizens, serta data pemain dari cadangan sebelum pembaruan. Jalankan hanya satu versi CrFish.
+
+</details>
+
+## Pengujian
+
+<details>
+<summary><strong>Daftar pemeriksaan server</strong></summary>
+
+- [ ] Pastikan hanya satu JAR CrFish yang aktif.
+- [ ] Bandingkan saldo, lokasi Marin, dan harga khusus sebelum dan sesudah server dimulai ulang.
+- [ ] Periksa latar toko pada waktu `1000`, `6000`, `12000`, dan `18000` saat cerah, hujan, dan badai.
+- [ ] Coba semua tab, kedua halaman, tombol kembali, transaksi, dan dialog Marin.
+- [ ] Uji HUD dengan tombol lompat dan klik kanan. Pastikan umpan berkurang saat tangkapan gagal.
+
+</details>
+
+<details>
+<summary><strong>Build Maven dan 10 tes lokal</strong></summary>
+
+Gunakan JDK 21 dan Maven 3.9. Ambil resource pack dari ZIP distribusi, lalu ganti jalur contoh dengan lokasi absolut file tersebut.
+
+```bash
+mvn clean package
+bash test.sh /lokasi/CrFish-Pack.zip
+```
+
+Build Maven dengan API asli masih perlu diverifikasi.
 
 </details>
