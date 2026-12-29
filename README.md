@@ -1,11 +1,11 @@
 <p align="center">
   <img src="docs/media/cover.png" width="100%" alt="CrFish — Tidal Market">
 </p>
-<p align="center"><strong>Paper 1.21.11 &nbsp; · &nbsp; Java 21 &nbsp; · &nbsp; v1.0.0-rc.1 &nbsp; · &nbsp; Xiero</strong></p>
+<p align="center"><strong>Paper 1.21.11 &nbsp; · &nbsp; Java 21 &nbsp; · &nbsp; v1.0.0-rc.2 &nbsp; · &nbsp; Xiero</strong></p>
 <p align="center">
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v1.0.0-rc.1/CrFish-1.0.0-rc.1-Pterodactyl.zip"><img width="29%" src="docs/media/install.svg" alt="Instalasi baru — ZIP Pterodactyl"></a>
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v1.0.0-rc.1/CrFish-1.0.0-rc.1-Update.zip"><img width="29%" src="docs/media/update.svg" alt="Update dari 0.9.7 — ZIP"></a>
-  <a href="https://github.com/xieryzen/CrFish/releases/tag/v1.0.0-rc.1"><img width="29%" src="docs/media/release.svg" alt="Semua aset rilis dan checksum"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v1.0.0-rc.2/CrFish-1.0.0-rc.2-Pterodactyl.zip"><img width="29%" src="docs/media/install.svg" alt="Instalasi baru — ZIP Pterodactyl"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v1.0.0-rc.2/CrFish-1.0.0-rc.2-Update.zip"><img width="29%" src="docs/media/update.svg" alt="Update dari 0.9.7 — ZIP"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/tag/v1.0.0-rc.2"><img width="29%" src="docs/media/release.svg" alt="Semua aset rilis dan checksum"></a>
 </p>
 <p align="center">
   <a href="#instalasi">Instalasi</a> &nbsp; · &nbsp; <a href="#cara-bermain">Cara bermain</a> &nbsp; · &nbsp; <a href="#admin">Admin</a> &nbsp; · &nbsp; <a href="#konfigurasi">Konfigurasi</a>
@@ -20,18 +20,20 @@ Buka `/fish` atau temui **Marin** untuk membeli umpan, menjual ikan, dan melihat
   <img src="docs/media/dusk.png" width="32%" alt="Sell saat senja dengan kelompok Bronze hingga Gold">
   <img src="docs/media/night.png" width="32%" alt="Codex saat malam dengan kelompok Diamond hingga Mythical">
 </p>
-<p align="center"><sub>Simulasi dari resource pack RC.1 dengan saldo contoh. Klik gambar untuk memperbesar.</sub></p>
+<p align="center"><sub>Simulasi dari resource pack yang sama untuk RC.1 dan RC.2 dengan saldo contoh. Klik gambar untuk memperbesar.</sub></p>
 
 | Buy | Sell | Codex |
 |:---|:---|:---|
 | 5 jenis umpan mulai 25 koin | Harga jual sesuai berat ikan | 40 tangkapan dalam 6 tingkat kelangkaan |
 
 > [!IMPORTANT]
-> **Gunakan RC.1 di server uji.** JAR ini dibuat dengan definisi API pengganti. Tampilan dalam game dan integrasi dengan Paper, Citizens, serta Geyser masih perlu diuji.
+> **Gunakan RC.2 di server uji.** JAR ini dibuat dengan definisi API pengganti. Tampilan dalam game dan integrasi dengan Paper, Citizens, serta Geyser masih perlu diuji.
 
 ## Instalasi
 
-**Pilih satu paket** dari tombol di atas.
+**Sudah memakai RC.1?** Matikan server, cadangkan data, lalu ganti JAR CrFish lama dengan [CrFish-1.0.0-rc.2.jar](https://github.com/xieryzen/CrFish/releases/download/v1.0.0-rc.2/CrFish-1.0.0-rc.2.jar). Pertahankan Citizens, konfigurasi, dan pack. Nyalakan server dan cek `/fish npc` serta interaksi Marin. RC.2 memperbaiki pemanggilan `setHideDescription` saat Marin muncul di Paper 1.21.11.
+
+**Untuk instalasi baru atau migrasi dari 0.9.7**, pilih satu paket di atas.
 
 | Kondisi server | Paket | Sebelum ekstraksi |
 |---|---|---|
@@ -160,7 +162,7 @@ Semua file berada di `plugins/CrFish/`. Mulai ulang server setelah mengubah kata
 </details>
 
 <details>
-<summary><strong>Build Maven dan 10 tes lokal</strong></summary>
+<summary><strong>Build Maven dan 11 tes lokal</strong></summary>
 
 Gunakan JDK 21 dan Maven 3.9. Ambil resource pack dari ZIP distribusi, lalu ganti jalur contoh dengan lokasi absolut file tersebut.
 

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-set -eu
-cd "$(dirname "$0")/src/test/fixtures"
-for t in Reel BaitScan Weight Fishery Pack Controls Window Tides Sell Price; do
-  java -ea -cp ../../../target/classes:../../../target/test-classes "studio.hexnity.${t}Test" "${1:?Provide absolute pack path}"
+set -euo pipefail
+cd "$(dirname "$0")"
+pack=${1:?Provide absolute pack path}
+mvn -q test-compile dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/test-classpath.txt
+cp="$PWD/target/classes:$PWD/target/test-classes:$(cat target/test-classpath.txt)"
+cd src/test/fixtures
+for t in Reel BaitScan Weight Fishery Pack Controls Window Tides Sell Price Marin; do
+  java -ea -cp "$cp" "studio.hexnity.${t}Test" "$pack"
+  echo "$t OK"
 done
