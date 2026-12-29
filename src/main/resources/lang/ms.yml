@@ -1,0 +1,84 @@
+# CrFish   /   Interface   •   ms
+# ───────────────────────────────────────────
+buy: Beli
+sell: Jual
+balance: Baki
+coins: syiling
+lost: Ikan terlepas!
+funds: Syiling tidak cukup.
+full: Slot penuh.
+missing: Ikan tidak cukup.
+done: Berjaya
+tier:
+  Bronze: Gangsa
+  Silver: Perak
+  Gold: Emas
+  Diamond: Berlian
+  Platinum: Platinum
+  Mythical: Mitos
+items:
+  fly_bait: Umpan Lalat
+  hook: Mata Kail
+  worm_bait: Umpan Cacing
+  ultra_worm_bait: Cacing Ultra
+  larvae: Larva
+  angel_fish: Ikan Malaikat
+  betta_fish: Ikan Laga
+  bluetang_fish: Tang Biru
+  butterfly_fish: Ikan Rama-rama
+  cardinal_fish: Kardinal
+  carp_fish: Kap
+  crab: Ketam
+  crimson_gourami_fish: Sepat Merah
+  discus_fish: Diskus
+  eel_fish: Belut
+  fire_jellyfish: Obor-obor Api
+  fire_seahorse: Kuda Laut Api
+  gold_crab: Ketam Emas
+  gold_octopus: Sotong Kurita Emas
+  gourami_fish: Sepat
+  haddock_fish: Hadok
+  ice_jellyfish: Obor-obor Ais
+  ice_seahorse: Kuda Laut Ais
+  jellyfish: Obor-obor
+  koi_fish: Koi
+  lion_fish: Ikan Singa
+  lava_betta_fish: Ikan Laga Lava
+  obsidian_piranha: Piranha Obsidian
+  octopus: Sotong Kurita
+  oyster: Tiram
+  pink_seahorse: Kuda Laut Merah Jambu
+  piranha: Piranha
+  prism_angel_fish: Malaikat Prisma
+  prism_eel: Belut Prisma
+  purple_tang_fish: Tang Ungu
+  purple_butterfly_fish: Rama-rama Ungu
+  purple_eel: Belut Ungu
+  sardine_fish: Sardin
+  sea_turtle: Penyu
+  green_seahorse: Kuda Laut Hijau
+  shark: Jerung
+  starfish: Tapak Sulaiman
+  stingray: Pari
+  tuna_fish: Tuna
+  warped_eel: Belut Aneh
+pack: Tekstur memancing
+wait: TUNGGU
+spectate: /fish cast • 12 m
+autobait: Umpan automatik
+water: Hala ke air dalam jarak 12 blok.
+alwaysOn: Sentiasa aktif
+codex:
+  type: JENIS
+  water: AKUATIK
+  biome: BIOM
+  any: SEMUA YANG BERAIR
+  size: SAIZ
+  tier: KELANGKAAN
+  bait: UMPAN
+  none: TANPA UMPAN
+  price: JUAL
+  prev: Sebelum
+  close: Tutup
+  next: Seterusnya
+pull: TARIK

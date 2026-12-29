@@ -1,0 +1,84 @@
+# CrFish   /   Interface   •   es
+# ───────────────────────────────────────────
+buy: Comprar
+sell: Vender
+balance: Saldo
+coins: monedas
+lost: ¡El pez se escapó!
+funds: Faltan monedas.
+full: Sin espacio.
+missing: Faltan peces.
+done: Listo
+tier:
+  Bronze: Bronce
+  Silver: Plata
+  Gold: Oro
+  Diamond: Diamante
+  Platinum: Platino
+  Mythical: Mítico
+items:
+  fly_bait: Mosca
+  hook: Anzuelo
+  worm_bait: Gusano
+  ultra_worm_bait: Gusano ultra
+  larvae: Larvas
+  angel_fish: Pez ángel
+  betta_fish: Betta
+  bluetang_fish: Cirujano azul
+  butterfly_fish: Pez mariposa
+  cardinal_fish: Cardenal
+  carp_fish: Carpa
+  crab: Cangrejo
+  crimson_gourami_fish: Gurami carmesí
+  discus_fish: Disco
+  eel_fish: Anguila
+  fire_jellyfish: Medusa de fuego
+  fire_seahorse: Caballito de fuego
+  gold_crab: Cangrejo dorado
+  gold_octopus: Pulpo dorado
+  gourami_fish: Gurami
+  haddock_fish: Eglefino
+  ice_jellyfish: Medusa de hielo
+  ice_seahorse: Caballito de hielo
+  jellyfish: Medusa
+  koi_fish: Carpa koi
+  lion_fish: Pez león
+  lava_betta_fish: Betta de lava
+  obsidian_piranha: Piraña de obsidiana
+  octopus: Pulpo
+  oyster: Ostra
+  pink_seahorse: Caballito rosa
+  piranha: Piraña
+  prism_angel_fish: Ángel prisma
+  prism_eel: Anguila prisma
+  purple_tang_fish: Cirujano violeta
+  purple_butterfly_fish: Mariposa violeta
+  purple_eel: Anguila violeta
+  sardine_fish: Sardina
+  sea_turtle: Tortuga marina
+  green_seahorse: Caballito verde
+  shark: Tiburón
+  starfish: Estrella de mar
+  stingray: Raya
+  tuna_fish: Atún
+  warped_eel: Anguila extraña
+pack: Texturas de pesca
+wait: ESPERA
+spectate: /fish cast • 12 m
+autobait: Cebo automático
+water: Apunta al agua a 12 bloques o menos.
+alwaysOn: Siempre activo
+codex:
+  type: TIPO
+  water: ACUÁTICO
+  biome: BIOMA
+  any: CUALQUIERA CON AGUA
+  size: TAMAÑO
+  tier: RAREZA
+  bait: CEBO
+  none: SIN CEBO
+  price: VENTA
+  prev: Anterior
+  close: Cerrar
+  next: Siguiente
+pull: TIRA

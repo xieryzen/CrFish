@@ -1,0 +1,84 @@
+# CrFish   /   Interface   •   en
+# ───────────────────────────────────────────
+buy: Buy
+sell: Sell
+balance: Balance
+coins: coins
+lost: The fish got away!
+funds: Not enough coins.
+full: No free slot.
+missing: Not enough fish.
+done: Done
+tier:
+  Bronze: Bronze
+  Silver: Silver
+  Gold: Gold
+  Diamond: Diamond
+  Platinum: Platinum
+  Mythical: Mythical
+items:
+  fly_bait: Fly Bait
+  hook: Hook
+  worm_bait: Worm Bait
+  ultra_worm_bait: Ultra Worm Bait
+  larvae: Larvae
+  angel_fish: Angel Fish
+  betta_fish: Betta Fish
+  bluetang_fish: Bluetang Fish
+  butterfly_fish: Butterfly Fish
+  cardinal_fish: Cardinal Fish
+  carp_fish: Carp Fish
+  crab: Crab
+  crimson_gourami_fish: Crimson Gourami Fish
+  discus_fish: Discus Fish
+  eel_fish: Eel Fish
+  fire_jellyfish: Fire Jellyfish
+  fire_seahorse: Fire Seahorse
+  gold_crab: Gold Crab
+  gold_octopus: Gold Octopus
+  gourami_fish: Gourami Fish
+  haddock_fish: Haddock Fish
+  ice_jellyfish: Ice Jellyfish
+  ice_seahorse: Ice Seahorse
+  jellyfish: Jellyfish
+  koi_fish: Koi Fish
+  lion_fish: Lion Fish
+  lava_betta_fish: Lava Betta Fish
+  obsidian_piranha: Obsidian Piranha
+  octopus: Octopus
+  oyster: Oyster
+  pink_seahorse: Pink Seahorse
+  piranha: Piranha
+  prism_angel_fish: Prism Angel Fish
+  prism_eel: Prism Eel
+  purple_tang_fish: Purple Tang Fish
+  purple_butterfly_fish: Purple Butterfly Fish
+  purple_eel: Purple Eel
+  sardine_fish: Sardine Fish
+  sea_turtle: Sea Turtle
+  green_seahorse: Green Seahorse
+  shark: Shark
+  starfish: Starfish
+  stingray: Stingray
+  tuna_fish: Tuna Fish
+  warped_eel: Warped Eel
+pack: Fishing textures
+wait: WAIT
+spectate: /fish cast • 12 m
+autobait: Automatic bait
+water: Aim at water within 12 blocks.
+alwaysOn: Always ON
+codex:
+  type: TYPE
+  water: AQUATIC
+  biome: BIOME
+  any: ANY WITH WATER
+  size: SIZE
+  tier: RARITY
+  bait: BAIT
+  none: NO BAIT
+  price: SELL
+  prev: Previous
+  close: Close
+  next: Next
+pull: REEL

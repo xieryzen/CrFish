@@ -1,0 +1,84 @@
+# CrFish   /   Interface   •   pt
+# ───────────────────────────────────────────
+buy: Comprar
+sell: Vender
+balance: Saldo
+coins: moedas
+lost: O peixe escapou!
+funds: Moedas insuficientes.
+full: Sem espaço.
+missing: Peixes insuficientes.
+done: Pronto
+tier:
+  Bronze: Bronze
+  Silver: Prata
+  Gold: Ouro
+  Diamond: Diamante
+  Platinum: Platina
+  Mythical: Mítico
+items:
+  fly_bait: Mosca
+  hook: Anzol
+  worm_bait: Minhoca
+  ultra_worm_bait: Minhoca ultra
+  larvae: Larvas
+  angel_fish: Peixe-anjo
+  betta_fish: Betta
+  bluetang_fish: Cirurgião azul
+  butterfly_fish: Peixe-borboleta
+  cardinal_fish: Cardeal
+  carp_fish: Carpa
+  crab: Caranguejo
+  crimson_gourami_fish: Gurami carmesim
+  discus_fish: Disco
+  eel_fish: Enguia
+  fire_jellyfish: Água-viva de fogo
+  fire_seahorse: Cavalo-marinho de fogo
+  gold_crab: Caranguejo dourado
+  gold_octopus: Polvo dourado
+  gourami_fish: Gurami
+  haddock_fish: Arinca
+  ice_jellyfish: Água-viva de gelo
+  ice_seahorse: Cavalo-marinho de gelo
+  jellyfish: Água-viva
+  koi_fish: Carpa koi
+  lion_fish: Peixe-leão
+  lava_betta_fish: Betta de lava
+  obsidian_piranha: Piranha de obsidiana
+  octopus: Polvo
+  oyster: Ostra
+  pink_seahorse: Cavalo-marinho rosa
+  piranha: Piranha
+  prism_angel_fish: Anjo prisma
+  prism_eel: Enguia prisma
+  purple_tang_fish: Cirurgião roxo
+  purple_butterfly_fish: Borboleta roxa
+  purple_eel: Enguia roxa
+  sardine_fish: Sardinha
+  sea_turtle: Tartaruga marinha
+  green_seahorse: Cavalo-marinho verde
+  shark: Tubarão
+  starfish: Estrela-do-mar
+  stingray: Arraia
+  tuna_fish: Atum
+  warped_eel: Enguia estranha
+pack: Texturas de pesca
+wait: ESPERE
+spectate: /fish cast • 12 m
+autobait: Isca automática
+water: Mire na água a até 12 blocos.
+alwaysOn: Sempre ativo
+codex:
+  type: TIPO
+  water: AQUÁTICO
+  biome: BIOMA
+  any: QUALQUER COM ÁGUA
+  size: TAMANHO
+  tier: RARIDADE
+  bait: ISCA
+  none: SEM ISCA
+  price: VENDA
+  prev: Anterior
+  close: Fechar
+  next: Próxima
+pull: PUXE
