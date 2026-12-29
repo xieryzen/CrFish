@@ -1,0 +1,60 @@
+# BOTH | RIGHT_CLICK | SPACE
+controls: SPACE
+# normal | large | xl
+hud-size: large
+# Prices and rarity weights are in prices.yml.
+language: en
+shop:
+  start: 500
+bait:
+- fly_bait/Fly Bait/bait
+- hook/Hook/bait
+- worm_bait/Worm Bait/bait
+- ultra_worm_bait/Ultra Worm Bait/bait
+- larvae/Larvae/bait
+fish:
+- angel_fish/Angel Fish/Silver
+- betta_fish/Betta Fish/Silver
+- bluetang_fish/Bluetang Fish/Diamond
+- butterfly_fish/Butterfly Fish/Silver
+- cardinal_fish/Cardinal Fish/Gold
+- carp_fish/Carp Fish/Bronze
+- crab/Crab/Bronze
+- crimson_gourami_fish/Crimson Gourami Fish/Platinum
+- discus_fish/Discus Fish/Silver
+- eel_fish/Eel Fish/Bronze
+- fire_jellyfish/Fire Jellyfish/Platinum
+- fire_seahorse/Fire Seahorse/Platinum
+- gold_crab/Gold Crab/Gold
+- gold_octopus/Gold Octopus/Mythical
+- gourami_fish/Gourami Fish/Silver
+- haddock_fish/Haddock Fish/Bronze
+- ice_jellyfish/Ice Jellyfish/Diamond
+- ice_seahorse/Ice Seahorse/Diamond
+- jellyfish/Jellyfish/Gold
+- koi_fish/Koi Fish/Silver
+- lion_fish/Lion Fish/Gold
+- lava_betta_fish/Lava Betta Fish/Platinum
+- obsidian_piranha/Obsidian Piranha/Platinum
+- octopus/Octopus/Diamond
+- oyster/Oyster/Mythical
+- pink_seahorse/Pink Seahorse/Silver
+- piranha/Piranha/Diamond
+- prism_angel_fish/Prism Angel Fish/Diamond
+- prism_eel/Prism Eel/Diamond
+- purple_tang_fish/Purple Tang Fish/Platinum
+- purple_butterfly_fish/Purple Butterfly Fish/Gold
+- purple_eel/Purple Eel/Gold
+- sardine_fish/Sardine Fish/Bronze
+- sea_turtle/Sea Turtle/Mythical
+- green_seahorse/Green Seahorse/Gold
+- shark/Shark/Mythical
+- starfish/Starfish/Mythical
+- stingray/Stingray/Mythical
+- tuna_fish/Tuna Fish/Bronze
+- warped_eel/Warped Eel/Platinum
+
+# Baited casts only. 20 ticks per second plus 10-20 approach ticks.
+bait-speed:
+  min-wait-ticks: 30
+  max-wait-ticks: 60
