@@ -1,0 +1,13 @@
+# Allocate this extra TCP port to the Minecraft container in Pterodactyl.
+# Default assumes the public and container port numbers match.
+enabled: true
+port: 8127
+# auto uses the address the Java player connected to. For SRV or proxies,
+# set the actual public DNS name or IP of this node (no scheme or path).
+public-host: auto
+# 0 uses the same value as port.
+public-port: 0
+# Optional direct HTTPS URL on a CDN. When set, the built-in host stays off.
+external-url: ''
+# false allows a simple text UI if the Java player declines the pack.
+required: false
