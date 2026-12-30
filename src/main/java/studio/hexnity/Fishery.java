@@ -62,4 +62,22 @@ final class Fishery {
         }
         throw new IllegalStateException("Invalid weights");
     }
+    int draw(RandomGenerator random,int b,Rod rod){
+        if(rod==null||b==0)return draw(random,b);
+        var eligible=pools.get(b);
+        long sum=0;
+        for(int t=0;t<6;t++)if(!eligible.get(t).isEmpty())sum+=(long)weights[t]*(t>=3?100+rod.rare():100);
+        int best=0;
+        int tries=random.nextInt(100)<rod.luck()?2:1;
+        for(int k=0;k<tries;k++){
+            long roll=random.nextLong(sum);
+            for(int t=0;t<6;t++){
+                if(eligible.get(t).isEmpty())continue;
+                roll-=(long)weights[t]*(t>=3?100+rod.rare():100);
+                if(roll<0){best=Math.max(best,t);break;}
+            }
+        }
+        var candidates=eligible.get(best);
+        return candidates.get(random.nextInt(candidates.size()));
+    }
 }
