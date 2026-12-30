@@ -1,9 +1,9 @@
 name: CrFish
-version: 1.0.0-rc.2
+version: 1.0.0-rc.7
 api-version: '1.21.11'
 main: studio.hexnity.CrFish
 author: Xiero
-softdepend: [Citizens, Geyser-Spigot, floodgate]
+softdepend: [Geyser-Spigot, floodgate]
 commands:
   fish:
     description: Open the fishing market
