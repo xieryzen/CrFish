@@ -1,0 +1,333 @@
+# CrFish • Rods | Prices in coins, four bonuses in percent
+aura-enabled: true
+rods:
+  tidewood_explorer:
+    model: hexnity_rods
+    tier: Normal
+    price: 350
+    speed: 4
+    luck: 2
+    rare: 3
+    size: 1
+    aura: Drift
+    color: '56D8CC'
+    pattern: 0
+  tidewood_explorer_soundings:
+    model: soundings
+    tier: Normal
+    price: 450
+    speed: 3
+    luck: 4
+    rare: 2
+    size: 2
+    aura: Ripple
+    color: '82ECD7'
+    pattern: 1
+  coral_reef:
+    model: hexnity_rods
+    tier: Normal
+    price: 700
+    speed: 5
+    luck: 3
+    rare: 6
+    size: 2
+    aura: Bloom
+    color: 'FF6A77'
+    pattern: 2
+  coral_reef_soundings:
+    model: soundings
+    tier: Normal
+    price: 900
+    speed: 4
+    luck: 5
+    rare: 4
+    size: 4
+    aura: Lotus
+    color: 'FF91A2'
+    pattern: 3
+  mossbrook:
+    model: hexnity_rods
+    tier: Normal
+    price: 1200
+    speed: 5
+    luck: 4
+    rare: 4
+    size: 6
+    aura: Leaf
+    color: '86CF5C'
+    pattern: 4
+  mossbrook_soundings:
+    model: soundings
+    tier: Normal
+    price: 1600
+    speed: 7
+    luck: 4
+    rare: 5
+    size: 3
+    aura: Fern
+    color: '4CDE89'
+    pattern: 5
+  froststream:
+    model: hexnity_rods
+    tier: Normal
+    price: 2100
+    speed: 9
+    luck: 4
+    rare: 8
+    size: 2
+    aura: Glacier
+    color: '8DDAFF'
+    pattern: 6
+  froststream_soundings:
+    model: soundings
+    tier: Normal
+    price: 2600
+    speed: 6
+    luck: 6
+    rare: 7
+    size: 5
+    aura: Snowfall
+    color: 'B3F4FF'
+    pattern: 7
+  duneskipper:
+    model: hexnity_rods
+    tier: Normal
+    price: 3200
+    speed: 11
+    luck: 3
+    rare: 6
+    size: 4
+    aura: Mirage
+    color: 'E9AE56'
+    pattern: 8
+  duneskipper_soundings:
+    model: soundings
+    tier: Normal
+    price: 3800
+    speed: 10
+    luck: 6
+    rare: 5
+    size: 4
+    aura: Sandstorm
+    color: 'FFD780'
+    pattern: 9
+  moonlit_current:
+    model: hexnity_rods
+    tier: Normal
+    price: 4600
+    speed: 7
+    luck: 8
+    rare: 13
+    size: 3
+    aura: Crescent
+    color: '938EFF'
+    pattern: 10
+  moonlit_current_soundings:
+    model: soundings
+    tier: Normal
+    price: 5500
+    speed: 6
+    luck: 9
+    rare: 15
+    size: 3
+    aura: Eclipse
+    color: 'BBA7FF'
+    pattern: 11
+  lavastone_angler:
+    model: hexnity_rods
+    tier: Normal
+    price: 6500
+    speed: 9
+    luck: 5
+    rare: 9
+    size: 11
+    aura: Magma
+    color: 'FF5027'
+    pattern: 12
+  lavastone_angler_soundings:
+    model: soundings
+    tier: Normal
+    price: 7700
+    speed: 10
+    luck: 5
+    rare: 10
+    size: 10
+    aura: Cinder
+    color: 'FF8541'
+    pattern: 13
+  pearl_tide:
+    model: hexnity_rods
+    tier: Normal
+    price: 9000
+    speed: 8
+    luck: 10
+    rare: 16
+    size: 5
+    aura: Halo
+    color: 'FFD4EA'
+    pattern: 14
+  pearl_tide_soundings:
+    model: soundings
+    tier: Normal
+    price: 10500
+    speed: 8
+    luck: 11
+    rare: 13
+    size: 7
+    aura: Opal
+    color: 'E5CFFF'
+    pattern: 15
+  clockwork_harbor:
+    model: hexnity_rods
+    tier: Normal
+    price: 12500
+    speed: 14
+    luck: 6
+    rare: 12
+    size: 6
+    aura: Gear
+    color: 'DBA152'
+    pattern: 16
+  clockwork_harbor_soundings:
+    model: soundings
+    tier: Normal
+    price: 14500
+    speed: 13
+    luck: 7
+    rare: 14
+    size: 6
+    aura: Pendulum
+    color: 'F7C766'
+    pattern: 17
+  sunset_mariner:
+    model: hexnity_rods
+    tier: Normal
+    price: 17000
+    speed: 11
+    luck: 9
+    rare: 14
+    size: 9
+    aura: Horizon
+    color: 'FF805E'
+    pattern: 18
+  sunset_mariner_soundings:
+    model: soundings
+    tier: Normal
+    price: 19500
+    speed: 10
+    luck: 8
+    rare: 17
+    size: 10
+    aura: Afterglow
+    color: 'FF6392'
+    pattern: 19
+  nexus_tempest:
+    model: hexnity_rods
+    tier: Legendary
+    price: 28000
+    speed: 22
+    luck: 9
+    rare: 20
+    size: 7
+    aura: Vortex
+    color: '378EFF'
+    pattern: 20
+  nexus_tempest_soundings:
+    model: soundings
+    tier: Legendary
+    price: 32000
+    speed: 25
+    luck: 8
+    rare: 18
+    size: 6
+    aura: Cyclone
+    color: '1466F5'
+    pattern: 21
+  abyssal_leviathan:
+    model: hexnity_rods
+    tier: Legendary
+    price: 38000
+    speed: 13
+    luck: 9
+    rare: 24
+    size: 22
+    aura: Abyss
+    color: '4542CA'
+    pattern: 22
+  abyssal_leviathan_soundings:
+    model: soundings
+    tier: Legendary
+    price: 44000
+    speed: 12
+    luck: 10
+    rare: 26
+    size: 25
+    aura: Maelstrom
+    color: '6654ED'
+    pattern: 23
+  solar_phoenix:
+    model: hexnity_rods
+    tier: Legendary
+    price: 52000
+    speed: 20
+    luck: 14
+    rare: 26
+    size: 12
+    aura: Sunrise
+    color: 'FFB427'
+    pattern: 24
+  solar_seraph:
+    model: soundings
+    tier: Legendary
+    price: 60000
+    speed: 18
+    luck: 16
+    rare: 30
+    size: 10
+    aura: Flare
+    color: 'FFF178'
+    pattern: 25
+  celestial_lunar:
+    model: hexnity_rods
+    tier: Legendary
+    price: 70000
+    speed: 15
+    luck: 18
+    rare: 37
+    size: 9
+    aura: Stardust
+    color: '99BAFF'
+    pattern: 26
+  void_orchid:
+    model: soundings
+    tier: Legendary
+    price: 81000
+    speed: 14
+    luck: 17
+    rare: 45
+    size: 8
+    aura: Nebula
+    color: 'E55CFF'
+    pattern: 27
+  verdant_tidebloom:
+    model: hexnity_rods
+    tier: Legendary
+    price: 93000
+    speed: 16
+    luck: 22
+    rare: 32
+    size: 15
+    aura: Eden
+    color: '59FF79'
+    pattern: 28
+  jade_sovereign:
+    model: soundings
+    tier: Legendary
+    price: 108000
+    speed: 18
+    luck: 20
+    rare: 35
+    size: 18
+    aura: Crown
+    color: '00E8AD'
+    pattern: 29
