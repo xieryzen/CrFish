@@ -19,11 +19,64 @@ public final class CrFish extends JavaPlugin implements Listener {
     private final Set<ItemDisplay> displays = new HashSet<>();
     private final Map<UUID,Round> rounds = new HashMap<>();
     private NamespacedKey baitKey,castBait;
+    private final NamespacedKey rodKey=new NamespacedKey(this,"rod_id");
+    private List<Rod> rods=List.of();
+    private boolean auraEnabled;
+    private Rod rodNamed(String id){
+        if(id!=null)for(Rod r:rods)if(r.id().equals(id))return r;
+        return null;
+    }
+    private Rod equipped(Player p){
+        ItemStack it=p.getInventory().getItemInMainHand();
+        if(it.getType()!=Material.FISHING_ROD||!it.hasItemMeta())return null;
+        return rodNamed(it.getItemMeta().getPersistentDataContainer().get(rodKey,PersistentDataType.STRING));
+    }
+    private String rodLabel(int n){
+        return switch(code){
+            case "id"->List.of("Joran","Waktu tunggu","Keberuntungan","Ikan langka","Ukuran","Konfirmasi","Kembali").get(n);
+            case "ms"->List.of("Joran","Masa menunggu","Tuah","Ikan nadir","Saiz","Sahkan","Kembali").get(n);
+            case "es"->List.of("Cañas","Espera","Suerte","Rareza","Tamaño","Confirmar","Volver").get(n);
+            case "pt"->List.of("Varas","Espera","Sorte","Raridade","Tamanho","Confirmar","Voltar").get(n);
+            default->List.of("Rods","Wait time","Luck","Rare fish","Size","Confirm","Back").get(n);
+        };
+    }
+    private ItemStack rodItem(Rod r,boolean preview,boolean plain){
+        var it=new ItemStack(Material.FISHING_ROD);
+        var meta=it.getItemMeta();
+        if(!plain)meta.setItemModel(new NamespacedKey(r.model(),r.id()));
+        if(!preview)meta.getPersistentDataContainer().set(rodKey,PersistentDataType.STRING,r.id());
+        meta.displayName(Component.text(r.title(),r.tier().equals("Legendary")?NamedTextColor.GOLD:NamedTextColor.AQUA));
+        List<Component> lore=new ArrayList<>();
+        lore.add(Component.text(r.tier()+"  •  "+(r.model().equals("soundings")?"Soundings":"Hexnity"),NamedTextColor.GRAY));
+        lore.add(Component.text(rodLabel(1)+" −"+r.speed()+"%    "+rodLabel(2)+" +"+r.luck()+"%",NamedTextColor.GREEN));
+        lore.add(Component.text(rodLabel(3)+" +"+r.rare()+"%    "+rodLabel(4)+" +"+r.size()+"%",NamedTextColor.AQUA));
+        lore.add(Component.text("✦ "+r.aura(),net.kyori.adventure.text.format.TextColor.color(r.color())));
+        if(preview)lore.add(Component.text(r.price()+" "+tr("coins"),NamedTextColor.GOLD));
+        meta.lore(lore);it.setItemMeta(meta);return it;
+    }
+    private void orbit(Location at,Rod rod,double phase,int points){
+        if(!auraEnabled||rod==null||!at.isChunkLoaded())return;
+        var dust=new Particle.DustOptions(Color.fromRGB(rod.color()),.75f);
+        for(int n=0;n<points;n++){
+            double[] xyz=rod.point(phase+n*.47);
+            at.getWorld().spawnParticle(Particle.DUST,at.clone().add(xyz[0],xyz[1],xyz[2]),1,0,0,0,0,dust);
+        }
+    }
+    private int auraBeat;
+    private void animateRods(){
+        if(!auraEnabled)return;
+        auraBeat++;
+        for(Player p:Bukkit.getOnlinePlayers()){
+            if(p.isDead()||p.getGameMode()==GameMode.SPECTATOR||p.isInvisible())continue;
+            Rod r=equipped(p);
+            if(r!=null)orbit(p.getLocation().add(0,.2,0),r,auraBeat*.32,2);
+        }
+    }
     private int minWait,maxWait;
     private final Random random = new Random();
     private List<String> fish, baits;
     private static final class Round extends Reel {
-        int index; Location hook;
+        int index; Location hook; Rod bonus;
         boolean held;
         Location start;
         ItemStack rod; final GameMode mode;
@@ -33,9 +86,9 @@ public final class CrFish extends JavaPlugin implements Listener {
         }
     }
     private Reel.Control control=Reel.Control.BOTH;
-    private NamespacedKey hudKey;
+    private final NamespacedKey hudKey=new NamespacedKey(this,"hud_size");
     private static final List<String> sizes=List.of("normal","large","xl");
-    private String defaultSize;
+    private String defaultSize="large";
     private String size(Player p){
         String v=p.getPersistentDataContainer().get(hudKey,PersistentDataType.STRING);
         return v!=null&&sizes.contains(v)?v:defaultSize;
@@ -134,40 +187,118 @@ public final class CrFish extends JavaPlugin implements Listener {
     private final Map<UUID,Long> greetings=new HashMap<>();
     private void shop(Player p,boolean sell){new Shop().show(p,sell?1:0);}
     private final Map<UUID,Location> talks=new HashMap<>();
-    private Component option(String label,String cmd){return Component.text("  [ "+label+" ]",NamedTextColor.AQUA).clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/fish talk "+cmd));}
-    void greet(Player p,String name,org.bukkit.configuration.file.YamlConfiguration cfg){
-        UUID id=p.getUniqueId();if(!allowed(p,"use")||rounds.containsKey(id))return;
-        long now=System.currentTimeMillis();if(now-greetings.getOrDefault(id,0L)<1000)return;
-        greetings.put(id,now);talks.put(id,p.getLocation());
-        int t=theme(p);String phase=t%3==2?"storm":t%3==1?"rain":List.of("morning","day","sunset","night").get(t/3);
-        speak(p,name,say(phase)+" "+say("ask"),now);
+    private final Map<UUID,Speech> speech=new HashMap<>();
+    private record Speech(TextDisplay card,TextDisplay tail,boolean answers){
+        void remove(){card.remove();tail.remove();}
     }
-    void speak(Player p,String name,String words,long token){
-        Component icon=basic(p)?Component.text("◆ ",NamedTextColor.GOLD):Component.text("\ue790").font(Key.key("crfish:portrait")).shadowColor(net.kyori.adventure.text.format.ShadowColor.none());
-        p.sendMessage(Component.text("\n").append(icon).append(Component.text(" "+name+"\n",NamedTextColor.GOLD)).append(Component.text(words,NamedTextColor.WHITE)));
+    void clearSpeech(){
+        speech.values().forEach(Speech::remove);
+        speech.clear();talks.clear();greetings.clear();
+    }
+    private void hide(UUID id){
+        Speech s=speech.remove(id);
+        if(s!=null)s.remove();
+    }
+    private void finish(UUID id){
+        hide(id);talks.remove(id);greetings.remove(id);
+    }
+    private boolean nearby(Player p,Location pos){
+        return pos!=null&&p.isOnline()&&!p.isDead()&&p.getWorld()==pos.getWorld()
+            &&p.getLocation().distanceSquared(pos)<=36&&!rounds.containsKey(p.getUniqueId());
+    }
+    private String replyHint(){
+        String fallback=switch(code){
+            case "id"->"Klik Marin untuk menjawab";
+            case "ms"->"Klik Marin untuk menjawab";
+            case "es"->"Pulsa a Marin para responder";
+            case "pt"->"Clique em Marin para responder";
+            default->"Click Marin to reply";
+        };
+        return layout.get("npc/dialogue/"+code).getString("reply",fallback);
+    }
+    void greet(Player p,String name,org.bukkit.configuration.file.YamlConfiguration cfg){
+        UUID id=p.getUniqueId();Location origin=market.position();
+        if(!allowed(p,"use")||!nearby(p,origin))return;
+        long now=System.currentTimeMillis();
+        if(now-greetings.getOrDefault(id,0L)<350)return;
+        Speech active=speech.get(id);
+        if(active!=null&&active.answers()&&nearby(p,talks.get(id))){
+            hide(id);greetings.put(id,now);
+            new Shop().show(p,5);return;
+        }
+        finish(id);greetings.put(id,now);talks.put(id,origin);
+        int t=theme(p);String phase=t%3==2?"storm":t%3==1?"rain":List.of("morning","day","sunset","night").get(t/3);
+        speak(p,name,say(phase)+"\n"+say("ask"),true);
+    }
+    private TextDisplay panel(Location at,boolean tail){
+        return at.getWorld().spawn(at,TextDisplay.class,d->{
+            d.setVisibleByDefault(false);d.setPersistent(false);d.setGravity(false);
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setDefaultBackground(false);
+            d.setBackgroundColor(tail?Color.fromARGB(0,0,0,0):Color.fromARGB(231,7,27,45));
+            d.setShadowed(false);d.setLineWidth(186);
+        });
+    }
+    private void speak(Player p,String name,String words,boolean choices){
+        UUID id=p.getUniqueId();hide(id);
+        Location pos=talks.get(id);
+        if(!nearby(p,pos)){finish(id);return;}
         p.playSound(p.getLocation(),"block.note_block.chime",.45f,1.25f);
+        TextDisplay card=panel(pos.clone().add(0,2.61,0),false);
+        TextDisplay tail;
+        try {tail=panel(pos.clone().add(0,2.40,0),true);}
+        catch(RuntimeException|LinkageError ex){card.remove();throw ex;}
+        Speech current=new Speech(card,tail,choices);speech.put(id,current);
+        Component portrait=basic(p)?Component.text("◆",NamedTextColor.AQUA)
+            :Component.text("\ue790").font(Key.key("crfish:portrait"));
+        Component title=Component.text("\n  ──  ",NamedTextColor.AQUA)
+            .append(portrait).append(Component.text(" "))
+            .append(Component.text(name,NamedTextColor.GOLD))
+            .append(Component.text("  ──  \n\n",NamedTextColor.AQUA));
+        Component hint=choices?Component.text("\n  › "+replyHint()+"  ",NamedTextColor.AQUA):Component.empty();
+        tail.text(Component.text("▼",NamedTextColor.AQUA));
+        card.text(title.append(Component.text("•••",NamedTextColor.WHITE)));
+        p.showEntity(this,card);p.showEntity(this,tail);
         new org.bukkit.scheduler.BukkitRunnable(){
-          int shown=0;
-          public void run(){
-           if(!p.isOnline()||p.isDead()||!talks.containsKey(p.getUniqueId())||talks.get(p.getUniqueId()).getWorld()!=p.getWorld()||p.getLocation().distanceSquared(talks.get(p.getUniqueId()))>25||!Objects.equals(token,greetings.get(p.getUniqueId()))||rounds.containsKey(p.getUniqueId())){cancel();return;}
-           shown=Math.min(words.length(),shown+4);p.sendActionBar(Component.text(name+" • "+words.substring(0,shown),NamedTextColor.AQUA));
-           if(shown==words.length()){
-            cancel();if(mobile.contains(p.getUniqueId())){if(p.getOpenInventory().getType()==org.bukkit.event.inventory.InventoryType.CRAFTING)new Shop().show(p,5);return;}
-            p.sendMessage(option(say("buy"),"buy").append(option(say("sell"),"sell")).append(Component.text("\n")).append(option(say("tip"),"tip")).append(option(say("bye"),"bye")));
-           }
-          }
+            int elapsed,shown;
+            public void run(){
+                if(speech.get(id)!=current){cancel();return;}
+                elapsed+=2;
+                if(!nearby(p,pos)||!card.isValid()||!tail.isValid()||elapsed>(choices?240:64)){
+                    finish(id);cancel();return;
+                }
+                if(shown<words.length()){
+                    shown=nextLetter(words,shown);
+                    card.text(title.append(Component.text(words.substring(0,shown),NamedTextColor.WHITE))
+                        .append(shown==words.length()?hint:Component.text("▏",NamedTextColor.AQUA)));
+                }
+                if(choices&&mobile.contains(id)&&elapsed>=65&&shown==words.length()){
+                    if(p.getOpenInventory().getType()==org.bukkit.event.inventory.InventoryType.CRAFTING){
+                        hide(id);new Shop().show(p,5);cancel();
+                    }
+                }
+            }
         }.runTaskTimer(this,1,2);
     }
-    void respond(Player p,String reply){
-        UUID id=p.getUniqueId();Location pos=talks.get(id);
-        if(pos==null||!p.isOnline()||p.isDead()||rounds.containsKey(id)||p.getWorld()!=pos.getWorld()||p.getLocation().distanceSquared(pos)>25||System.currentTimeMillis()-greetings.getOrDefault(id,0L)>60000)return;
-        String name=layout.get("npc/marin").getString("name","Marin");
-        if(reply.equals("tip")){long now=System.currentTimeMillis();greetings.put(id,now);speak(p,name,say("how"),now);return;}
-        talks.remove(id);greetings.remove(id);
-        p.sendMessage(Component.text(name+" • "+say(reply.equals("buy")?"buying":reply.equals("sell")?"selling":"later"),NamedTextColor.GOLD));
-        if(reply.equals("sell")||reply.equals("buy"))shop(p,reply.equals("sell"));
+    static int nextLetter(String words,int start){
+        return words.offsetByCodePoints(start,Math.min(4,words.codePointCount(start,words.length())));
     }
-
+    void respond(Player p,String reply){
+        UUID id=p.getUniqueId();
+        if(!nearby(p,talks.get(id))||System.currentTimeMillis()-greetings.getOrDefault(id,0L)>60000
+           ||!List.of("tip","buy","sell","bye").contains(reply)||!allowed(p,"use")){finish(id);return;}
+        String name=layout.get("npc/marin").getString("name","Marin");
+        greetings.put(id,System.currentTimeMillis());
+        speak(p,name,say(switch(reply){case "tip"->"how";case "buy"->"buying";case "sell"->"selling";default->"later";}),reply.equals("tip"));
+        if(reply.equals("sell")||reply.equals("buy")){
+            var expected=speech.get(id);
+            Bukkit.getScheduler().runTaskLater(this,()->{
+                if(expected==null||speech.get(id)!=expected||!nearby(p,talks.get(id)))return;
+                var type=p.getOpenInventory().getType();
+                if(type==org.bukkit.event.inventory.InventoryType.CRAFTING||type.name().equals("CREATIVE"))shop(p,reply.equals("sell"));
+            },30);
+        }
+    }
     public void onEnable(){
         configure();delivery();
 
@@ -177,16 +308,17 @@ public final class CrFish extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this,this);
         getServer().getScheduler().runTaskTimer(this,this::update,1,1);
         Bukkit.getScheduler().runTaskTimer(this,this::refresh,20,20);
-        if(getServer().getPluginManager().isPluginEnabled("Citizens"))market=new Market(this);
-        else getLogger().warning("Citizens offline. /fish shop remains available.");
+        market=new Market(this);
+        Bukkit.getScheduler().runTaskTimer(this,this::animateRods,10,5);
     }
     public void onDisable(){
+        if(market!=null)market.stop();
         for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop)p.closeInventory();
         if(host!=null)host.close();loaded.clear();mobile.clear();
         for(UUID id:rounds.keySet()){Player p=Bukkit.getPlayer(id);if(p!=null)p.clearTitle();}
         rounds.clear(); displays.forEach(ItemDisplay::remove); displays.clear();
     }
-    @EventHandler public void quit(PlayerQuitEvent e){UUID id=e.getPlayer().getUniqueId();greetings.remove(id);talks.remove(id);rounds.remove(id);mobile.remove(id);loaded.remove(id);requests.remove(id);}
+    @EventHandler public void quit(PlayerQuitEvent e){UUID id=e.getPlayer().getUniqueId();finish(id);rounds.remove(id);mobile.remove(id);loaded.remove(id);requests.remove(id);}
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void fishing(PlayerFishEvent e){
         Player p=e.getPlayer();
@@ -199,8 +331,10 @@ public final class CrFish extends JavaPlugin implements Listener {
         Location water=e.getHook().getLocation().clone();
         e.setCancelled(true);
         int id=e.getHook().getPersistentDataContainer().getOrDefault(castBait,PersistentDataType.INTEGER,0);
+        Rod castRod=rodNamed(e.getHook().getPersistentDataContainer().get(rodKey,PersistentDataType.STRING));
         e.getHook().remove();
-        begin(p,water,id);
+        if(castRod!=null&&castRod!=equipped(p))return;
+        begin(p,water,id,castRod);
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void onCast(PlayerFishEvent e){
@@ -212,9 +346,17 @@ public final class CrFish extends JavaPlugin implements Listener {
         if(data.has(castBait,PersistentDataType.INTEGER))return;
         int id=consumeBait(p);
         data.set(castBait,PersistentDataType.INTEGER,id);
-        if(id==0)return;
+        Rod active=equipped(p);
+        if(active!=null){
+            data.set(rodKey,PersistentDataType.STRING,active.id());
+            orbit(hook.getLocation(),active,0,7);
+        }
+        if(id==0){
+            if(active!=null)hook.setWaitTime(active.waitTicks(hook.getMinWaitTime()),active.waitTicks(hook.getMaxWaitTime()));
+            return;
+        }
         hook.setApplyLure(false);
-        hook.setWaitTime(minWait,maxWait);
+        hook.setWaitTime(active==null?minWait:active.waitTicks(minWait),active==null?maxWait:active.waitTicks(maxWait));
         hook.setLureTime(10,20);
         hook.setSkyInfluenced(false);
         hook.setRainInfluenced(false);
@@ -238,12 +380,13 @@ public final class CrFish extends JavaPlugin implements Listener {
         }
         return choice.id();
     }
-    private void begin(Player p,Location water,int baitId){
-        int i=fishery.draw(random,baitId);
+    private void begin(Player p,Location water,int baitId){begin(p,water,baitId,equipped(p));}
+    private void begin(Player p,Location water,int baitId,Rod bonus){
+        int i=fishery.draw(random,baitId,bonus);
         Round round=new Round(p,i);
         round.control=round.mode==GameMode.SPECTATOR?Reel.Control.SPACE:control;
-        round.hook=water;
-        rounds.put(p.getUniqueId(),round);
+        round.hook=water;round.bonus=bonus;
+        finish(p.getUniqueId());rounds.put(p.getUniqueId(),round);
         p.playSound(p.getLocation(),"entity.fishing_bobber.splash",0.7f,1);
     }
     @EventHandler(priority=EventPriority.HIGH)
@@ -279,6 +422,7 @@ public final class CrFish extends JavaPlugin implements Listener {
                 p.getGameMode()!=r.mode || (r.mode!=GameMode.SPECTATOR&&!r.rod.isSimilar(p.getInventory().getItemInMainHand())) || r.tick>=120 && !r.complete()){
                 rounds.remove(id);p.clearTitle();p.sendActionBar(Component.text(tr("lost")));continue;
             }
+            if(r.tick%5==0&&r.bonus!=null)orbit(r.hook,r.bonus,r.tick*.13,3);
             if(r.done()){rounds.remove(id);reward(p,r);continue;}
             if(basic(p)){
                 int gap=r.gap();
@@ -302,7 +446,8 @@ public final class CrFish extends JavaPlugin implements Listener {
     }
     private void reward(Player p,Round r){
         p.clearTitle();String spec=fish.get(r.index);String[] s=spec.split("/");
-        int cm=15+random.nextInt(86);
+        int cm=r.bonus==null?15+random.nextInt(86):r.bonus.length(random);
+        if(r.bonus!=null)orbit(r.hook,r.bonus,0,14);
         int weight=Weighing.units(cm);
         var stats=p.getPersistentDataContainer();
         stats.set(new NamespacedKey(this,"count"),PersistentDataType.INTEGER,stat(p,"count")+1);
@@ -360,6 +505,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         var screen=l.get("shop/display");int d=screen.getInt("day"),s=screen.getInt("sunset"),n=screen.getInt("night");
         if(!(0<d&&d<s&&s<n&&n<24000))throw new IllegalArgumentException("Check shop/display.yml");
         if(layout!=null&&(!f.equals(fish)||!b.equals(baits)))throw new IllegalArgumentException("Restart after editing catalogs");
+        rods=Rod.read(l.get("fishing/rods"));auraEnabled=l.get("fishing/rods").getBoolean("aura-enabled",true);
         layout=l;code=langCode;control=ctl;fish=f;baits=b;fishery=economy;rows=grouped;day=d;sunset=s;night=n;weather=screen.getBoolean("weather",true);
         minWait=Math.clamp(settings.getInt("bait-speed.min-wait-ticks",30),1,1200);
         maxWait=Math.clamp(settings.getInt("bait-speed.max-wait-ticks",60),minWait,1200);
@@ -414,7 +560,7 @@ public final class CrFish extends JavaPlugin implements Listener {
     private final class Shop implements InventoryHolder {
         Inventory inv;boolean selling,locked;int index,amount=1;
         public Inventory getInventory(){return inv;}
-        String spec(){return (selling?fish:baits).get(index);}
+        String spec(){return (tab==0?baits:fish).get(index);}
         int price(){return fishery.price(spec());}
         Weighing.Sale shown;
         Weighing.Sale quote(Player player){
@@ -431,14 +577,21 @@ public final class CrFish extends JavaPlugin implements Listener {
         String name(String row){return tr("items."+row.split("/")[0]);}
         void open(Player p){
             if(!allowed(p,"use")||tab==1&&!allowed(p,"sell")){p.closeInventory();return;}
-            if(tab!=5){talks.remove(p.getUniqueId());greetings.remove(p.getUniqueId());}
-            theme=theme(p);plain=basic(p)||tab>=3;
-            String caption=switch(tab){case 3->"CrFish • Admin";case 4->say("settings");case 5->layout.get("npc/marin").getString("name","Marin");default->"FISH SHOP | "+balance(p);};
+            if(tab!=5)finish(p.getUniqueId());
+            theme=theme(p);plain=basic(p)||(tab>=3&&tab!=5);
+            String caption=switch(tab){case 6->"FISH SHOP • "+rodLabel(0)+" • "+(rodPage+1)+"/2";case 3->"CrFish • Admin";case 4->say("settings");case 5->layout.get("npc/marin").getString("name","Marin");default->"FISH SHOP | "+balance(p);};
             Component title=Component.text(caption);
-            shown=detail&&selling?quote(p):null;
-            String total=!detail?"":selling?shown==null?"--":""+shown.coins():""+fishery.total(spec(),amount);
+            shown=detail&&tab!=0?quote(p):null;
+            String total=!detail?"":tab!=0?shown==null?"--":""+shown.coins():""+fishery.total(spec(),amount);
             int variant=detail?5+tab:tab==0?0:1+2*(tab-1)+page;
-            if(!plain){
+            if(tab==5&&!plain){
+                title=shift(-8).append(Component.text(String.valueOf((char)(0xea00+theme)),NamedTextColor.WHITE)
+                    .font(Key.key("crfish:marin")).shadowColor(net.kyori.adventure.text.format.ShadowColor.none())).append(shift(-177));
+                title=title.append(label(88,12,MarinMenu.fit(caption,14)))
+                    .append(label(88,34,MarinMenu.fit(say("ask"),27)));
+                for(int i=0;i<4;i++)
+                    title=title.append(label(88,56+18*i,MarinMenu.fit(say(MarinMenu.keys.get(i)),17)));
+            }else if(!plain){
              title=Component.empty().append(shift(-8)).append(Component.text(String.valueOf((char)(0xe900+theme*8+variant)),NamedTextColor.WHITE).font(Key.key("crfish:shop")).shadowColor(net.kyori.adventure.text.format.ShadowColor.none())).append(shift(-177));
              title=title.append(label(93,21,""+balance(p)));
              for(int k=0;k<3;k++)title=title.append(line(34+k*54,38,List.of(tr("buy"),tr("sell"),"Codex").get(k)).color(tab==k?NamedTextColor.BLACK:NamedTextColor.WHITE));
@@ -455,16 +608,17 @@ public final class CrFish extends JavaPlugin implements Listener {
              if(detail){
               String itemName=name(spec());String priceTag=tab==0?""+price():tr("tier."+spec().split("/")[2])+" / "+price()+" kg";
               title=title.append(label(106,55,itemName.substring(0,Math.min(itemName.length(),19)))).append(label(106,68,priceTag.substring(0,Math.min(19,priceTag.length()))))
-                .append(label(106,78,selling&&shown!=null?Weighing.kg(shown.weight())+" kg":"x"+amount)).append(label(127,92,total)).append(label(61,112,""+amount)).append(line(133,112,tr(tab==0?"buy":"sell")).color(NamedTextColor.BLACK));
+                .append(label(106,78,tab!=0&&shown!=null?Weighing.kg(shown.weight())+" kg":"x"+amount)).append(label(127,92,total)).append(label(61,112,""+amount)).append(line(133,112,tr(tab==0?"buy":"sell")).color(NamedTextColor.BLACK));
              }
             }
-            inv=Bukkit.createInventory(this,54,title);locked=false;
+            inv=Bukkit.createInventory(this,tab==5&&plain?9:54,title);locked=false;
             if(tab>=3){extras(p);p.openInventory(inv);return;}
             if(plain){inv.setItem(10,button(Material.FISHING_ROD,tr("buy")));inv.setItem(13,button(Material.COD,tr("sell")));inv.setItem(16,button(Material.BOOK,"Codex"));inv.setItem(4,button(Material.COMPASS,say("settings")));}
             if(detail){
               inv.setItem(19,icon(index,tab==0));
               if(plain){inv.setItem(45,button(Material.ARROW,"<"));inv.setItem(46,button(Material.RED_DYE,"-"));inv.setItem(47,button(Material.PAPER,"x"+amount));inv.setItem(49,button(Material.LIME_DYE,"+"));inv.setItem(52,button(Material.EMERALD,tr(tab==0?"buy":"sell")+" • "+total));}
             }else if(tab==0){
+             inv.setItem(27,button(Material.FISHING_ROD,rodLabel(0)+" • 30"));
              var ids=PriceOrder.display(baits,fishery);
              for(int k=0;k<5;k++){inv.setItem(29+k,icon(ids.get(k),true));}
             }else{
@@ -490,14 +644,58 @@ public final class CrFish extends JavaPlugin implements Listener {
             }
             info.add(Component.text(fishery.price(row)+" "+tr("coins")+(bait?"":"/kg"),NamedTextColor.GOLD));m.lore(info);icon.setItemMeta(m);return icon;
         }
+        Rod selected;
+        int rodPage;
+        void rack(Player p){
+            if(selected!=null){
+                inv.setItem(22,rodItem(selected,true,basic(p)));
+                inv.setItem(30,button(Material.ARROW,rodLabel(6)));
+                inv.setItem(32,button(Material.EMERALD,rodLabel(5)+" • "+selected.price()+" "+tr("coins")));
+                return;
+            }
+            for(int j=0;j<15;j++)inv.setItem(11+j%5+9*(j/5),rodItem(rods.get(15*rodPage+j),true,basic(p)));
+            if(rodPage>0)inv.setItem(45,button(Material.ARROW,"◀ 1/2"));
+            if(rodPage==0)inv.setItem(53,button(Material.ARROW,"2/2 ▶"));
+            inv.setItem(49,button(Material.COMPASS,"FISH SHOP"));
+            inv.setItem(4,button(Material.GOLD_INGOT,balance(p)+" "+tr("coins")));
+        }
+        void rackClick(Player p,int n){
+            if(selected!=null){
+                if(n==30){selected=null;open(p);return;}
+                if(n!=32)return;
+                Rod r=selected;
+                selected=null;
+                if(rodNamed(r.id())!=r){open(p);return;}
+                var bag=p.getInventory();int slot=bag.firstEmpty();long bal=balance(p);
+                if(bal<r.price())p.sendMessage(tr("funds"));
+                else if(slot<0)p.sendMessage(tr("full"));
+                else{
+                    ItemStack purchase=rodItem(r,false,false);
+                    bag.setItem(slot,purchase);
+                    p.getPersistentDataContainer().set(wallet,PersistentDataType.LONG,bal-r.price());
+                    p.playSound(p.getLocation(),"entity.experience_orb.pickup",.6f,1.3f);
+                }
+                open(p);return;
+            }
+            if(n==49){show(p,0);return;}
+            if(n==45||n==53)rodPage=n==45?0:1;
+            else{
+                int x=n%9-2,y=n/9-1;
+                if(x<0||x>=5||y<0||y>=3)return;
+                selected=rods.get(15*rodPage+5*y+x);
+            }
+            open(p);
+        }
         void extras(Player p){
-          if(tab==5){for(int i=0;i<4;i++)inv.setItem(20+2*i,button(List.of(Material.FISHING_ROD,Material.COD,Material.BOOK,Material.BARRIER).get(i),say(List.of("buy","sell","tip","bye").get(i))));return;}
+          if(tab==6){rack(p);return;}
+          if(tab==5){for(int i=0;i<4;i++)inv.setItem(MarinMenu.slot(plain,i),button(List.of(Material.FISHING_ROD,Material.COD,Material.BOOK,Material.BARRIER).get(i),say(MarinMenu.keys.get(i))));return;}
           if(tab==3){inv.setItem(20,button(Material.COMPASS,"Marin • /fish npc here"));inv.setItem(22,button(Material.BOOK,"/fish reload"));inv.setItem(24,button(Material.CHEST,"FISH SHOP"));return;}
-          inv.setItem(20,button(Material.BOOK,say("guide")));inv.setItem(22,button(Material.COD,say("stats")+" • "+stat(p,"count")+" / "+Weighing.kg(stat(p,"record"))+" kg"));
+          inv.setItem(31,button(Material.FISHING_ROD,rodLabel(0)));inv.setItem(20,button(Material.BOOK,say("guide")));inv.setItem(22,button(Material.COD,say("stats")+" • "+stat(p,"count")+" / "+Weighing.kg(stat(p,"record"))+" kg"));
           inv.setItem(24,button(Material.SPYGLASS,"HUD • "+size(p)));inv.setItem(40,button(Material.ARROW,"FISH SHOP"));
         }
 
         void trade(Player p){
+            if(tab!=0&&tab!=1)return;
             long bal=balance(p),cost;
             var bag=p.getInventory();
             if(!selling){
@@ -525,7 +723,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         }
     }
     void refresh(){
-     for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop s&&s.tab<3&&!s.locked&&(s.theme!=theme(p)||s.plain!=basic(p)))s.open(p);
+     for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop s&&(s.tab<3||s.tab==5)&&!s.locked&&(s.theme!=theme(p)||s.plain!=basic(p)))s.open(p);
     }
     @EventHandler public void drag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Shop)e.setCancelled(true);}
     @EventHandler public void click(org.bukkit.event.inventory.InventoryClickEvent e){
@@ -535,7 +733,9 @@ public final class CrFish extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTask(this,()->{
           if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=s||s.inv!=top)return;
           s.locked=false;if(!allowed(p,"use"))return;
-          if(s.tab==5){if(n>=20&&n<=26&&n%2==0){p.closeInventory();respond(p,List.of("buy","sell","tip","bye").get((n-20)/2));}return;}
+          if(s.tab==6){s.rackClick(p,n);return;}
+          if((s.tab==0&&!s.detail&&n==27)||(s.tab==4&&n==31)){s.show(p,6);return;}
+          if(s.tab==5){int choice=MarinMenu.action(s.plain,n);if(choice>=0){p.closeInventory();respond(p,MarinMenu.keys.get(choice));}return;}
           if(s.tab==3){if(!p.hasPermission("crfish.admin"))return;p.closeInventory();if(n==20&&market!=null)market.admin(p,new String[]{"npc","here"});if(n==22)reload(p);if(n==24)shop(p,false);return;}
           if(s.tab==4){if(n==20){p.closeInventory();help(p);}if(n==24){p.getPersistentDataContainer().set(hudKey,PersistentDataType.STRING,sizes.get((sizes.indexOf(size(p))+1)%3));s.open(p);}if(n==40)s.show(p,0);return;}
           if(n<9||s.tab==0&&!s.detail&&n>=45){s.show(p,4);return;}
@@ -601,6 +801,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         if(args.length==4)try{qty=Integer.parseInt(args[3]);}catch(Exception e){qty=0;}
         if(p!=null&&qty>=1&&qty<=64){
           ItemStack stack=null;
+          Rod rod=rodNamed(args[2]);if(rod!=null&&qty==1)stack=rodItem(rod,false,false);
           for(int i=0;i<baits.size();i++)if(baits.get(i).startsWith(args[2]+"/"))stack=bait(i,qty);
           if(catchSpecs.containsKey(args[2])){
             String spec=catchSpecs.get(args[2]);stack=item(spec,false);var m=stack.getItemMeta();int w=Weighing.units(50);
@@ -620,6 +821,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         if(sub.equals("npc")){if(allowed(p,"npc")&&market!=null)market.admin(p,args);return true;}
         if(!allowed(p,"use"))return true;
         switch(sub){
+          case "rods" -> new Shop().show(p,6);
           case "admin" -> {if(allowed(p,"admin"))new Shop().show(p,3);}
           case "talk" -> {if(args.length==2)respond(p,args[1]);}
           case "sell" -> {if(allowed(p,"sell"))sell(p,args);}
@@ -638,11 +840,12 @@ public final class CrFish extends JavaPlugin implements Listener {
     @Override public List<String> onTabComplete(CommandSender s,Command cmd,String label,String[] args){
      List<String> l=new ArrayList<>();
      if(args.length==1){
-      l.add("help");for(String k:List.of("sell","admin","npc","reload","give"))if(s.hasPermission("crfish."+k)||s.hasPermission("crfish.admin"))l.add(k);
+      l.add("help");l.add("rods");for(String k:List.of("sell","admin","npc","reload","give"))if(s.hasPermission("crfish."+k)||s.hasPermission("crfish.admin"))l.add(k);
      }else if(args.length==2&&args[0].equalsIgnoreCase("sell"))l.addAll(List.of("hand","all"));
      else if(args.length==2&&args[0].equalsIgnoreCase("npc")&&(s.hasPermission("crfish.npc")||s.hasPermission("crfish.admin")))l.add("here");
      else if(args.length>=2&&args[0].equalsIgnoreCase("give")&&(s.hasPermission("crfish.give")||s.hasPermission("crfish.admin"))){
       if(args.length==2)for(Player p:Bukkit.getOnlinePlayers())l.add(p.getName());
+      if(args.length==3)for(Rod r:rods)l.add(r.id());
       if(args.length==3)for(var group:List.of(fish,baits))for(String v:group)l.add(v.split("/")[0]);
      }
      return l.stream().filter(x->x.toLowerCase(Locale.ROOT).startsWith(args[args.length-1].toLowerCase(Locale.ROOT))).toList();
