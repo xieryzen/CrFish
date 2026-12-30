@@ -1,0 +1,9 @@
+radius: 32
+duration-ticks: 60
+height: 16
+points: 10
+broadcast: true
+sounds: true
+warning: true
+victory-sound: ui.toast.challenge_complete
+warning-sound: block.amethyst_block.chime

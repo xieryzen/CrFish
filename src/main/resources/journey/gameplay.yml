@@ -1,0 +1,12 @@
+# Odds per 10,000 eligible catches
+mutation: 500
+divine: 250
+boss: 150
+treasure: 200
+tournament-minutes: 30
+tournament-prize: 750
+daily-target: 10
+daily-reward: 125
+pass-step: 25
+xp-level: 100
+meat-price: 3
