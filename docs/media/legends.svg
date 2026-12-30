@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="324" viewBox="0 0 1200 324">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#07142c"/><stop offset=".65" stop-color="#154665"/><stop offset="1" stop-color="#f6a167"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#196478"/><stop offset="1" stop-color="#041629"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#061528"/><stop offset=".32" stop-color="#081a30"/><stop offset=".77" stop-color="#061528" stop-opacity="0"/></linearGradient>
+<pattern id="wave" width="163" height="34" patternUnits="userSpaceOnUse"><path stroke="#5acfc5" stroke-opacity=".33" stroke-width="3" d="M2 3h56m7 0h10m21 11h50m-130 11h20m10 0h26"/></pattern>
+<path id="star" fill="#ffe195" d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z"/>
+</defs>
+<rect width="1200" height="324" fill="url(#sky)"/>
+<circle fill="#ffdfa1" cx="900" cy="158" r="77"/><circle fill="#ffdda3" opacity=".11" cx="900" cy="158" r="94"/>
+<path fill="#265071" d="M520 202l98-64 85 24 43-16 118 56 110-11 68-48 55 7 103-39v105H520"/>
+<path fill="#0a253e" d="M540 211l107-34 66 3 39 21 83 10h159l50-27 24-5 19-15 47 7 66-19v64H540"/>
+<path fill="#ffdb97" opacity=".53" d="M703 112h156v4H703zm212 51h104v4H915zm-125 11h108v3H790z"/>
+<path fill="url(#water)" d="M0 211h1200v113H0z"/><path fill="url(#wave)" d="M0 211h1200v113H0z"/>
+<path stroke="#f7c67b" fill="none" stroke-width="4" d="M831 215h131m-114 9h91m-66 9h62m-81 9h27m9 0h50m-63 13h52m-34 10h17m-45 12h43"/>
+<g transform="translate(1087 74)"><path fill="#fff2c6" d="M-10 12h20l8 88h-36Z"/><path fill="#d45545" d="M-12 31h24l2 19h-28zm-3 39h30l2 18h-34Z"/><path fill="#0c273e" d="M-19 10h38v7h-38zm0-19L0-22 19-9zm14 88h10v21H-5z"/><path fill="#ffe782" d="M-9-8H9v17H-9z"/><path fill="#ffe782" opacity=".2" d="M-9-6l-218-22v48L-9 7Z"/></g>
+<path stroke="#0e2a40" stroke-width="4" fill="none" d="M758 88l10 5 10-5m-49 20 9 5 9-5m44-40 8 4 8-4"/>
+<use href="#star" x="587" y="75"/><use href="#star" x="999" y="54"/><use href="#star" x="697" y="35"/><use href="#star" x="1155" y="95"/>
+<rect width="1200" height="324" fill="url(#shade)"/>
+<g font-family="Verdana, sans-serif" font-weight="700"><text x="68" y="70" font-size="16" fill="#75e7d7" letter-spacing="5">XIERO  /  JAVA EDITION</text><text x="61" y="176" font-size="113" fill="#fff2d7" letter-spacing="-5">CrFish</text><text x="69" y="228" font-size="28" fill="#ffcf83" letter-spacing="5">LEGENDS OF THE DEEP</text><text x="70" y="273" font-size="17" fill="#aacbd9" letter-spacing="2">PAPER 1.21.11    ·    JAVA 21    ·    2.0 ALPHA</text></g>
+<rect x="12" y="12" width="1176" height="300" fill="none" stroke="#e2b97a" stroke-opacity=".54"/>
+</svg>
