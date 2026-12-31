@@ -63,17 +63,25 @@ final class Fishery {
         throw new IllegalStateException("Invalid weights");
     }
     int draw(RandomGenerator random,int b,Rod rod){
-        if(rod==null||b==0)return draw(random,b);
+        return draw(random,b,rod,1,1,1);
+    }
+    int draw(RandomGenerator random,int b,Rod rod,double luck,double rare,double mythic){
+        if(b==0)return draw(random,b);
+        long[] adjusted=new long[6];
+        for(int t=0;t<6;t++){
+            double factor=Math.max(t>=2?luck:1,Math.max(t>=3?rare:1,t==5?mythic:1));
+            adjusted[t]=Math.round(weights[t]*(long)(100+(t>=3&&rod!=null?rod.rare():0))*factor);
+        }
         var eligible=pools.get(b);
         long sum=0;
-        for(int t=0;t<6;t++)if(!eligible.get(t).isEmpty())sum+=(long)weights[t]*(t>=3?100+rod.rare():100);
+        for(int t=0;t<6;t++)if(!eligible.get(t).isEmpty())sum+=adjusted[t];
         int best=0;
-        int tries=random.nextInt(100)<rod.luck()?2:1;
+        int tries=rod!=null&&random.nextInt(100)<rod.luck()?2:1;
         for(int k=0;k<tries;k++){
             long roll=random.nextLong(sum);
             for(int t=0;t<6;t++){
                 if(eligible.get(t).isEmpty())continue;
-                roll-=(long)weights[t]*(t>=3?100+rod.rare():100);
+                roll-=adjusted[t];
                 if(roll<0){best=Math.max(best,t);break;}
             }
         }

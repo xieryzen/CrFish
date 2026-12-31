@@ -77,7 +77,7 @@ public final class CrFish extends JavaPlugin implements Listener {
     List<String> fish, baits;
     static final class Round extends Reel {
         boolean demo; FishHook tether; final Set<UUID> helpers=new HashSet<>();
-        int misses,tier,phase,event,zone; boolean boss,divine; String rodId;
+        int misses,tier,phase,event,zone; boolean baited,boss,divine; String rodId;
         org.bukkit.boss.BossBar bar;
         int index; Location hook; Rod bonus;
         boolean held;
@@ -186,7 +186,7 @@ public final class CrFish extends JavaPlugin implements Listener {
     ItemStack button(Material icon,String text){
         var stack=new ItemStack(icon);var m=stack.getItemMeta();m.displayName(Component.text(text));stack.setItemMeta(m);return stack;
     }
-    Journey journey; private Market market;
+    Journey journey; Market market;
     private final Map<UUID,Long> greetings=new HashMap<>();
     private void shop(Player p,boolean sell){new Shop().show(p,sell?1:0);}
     private final Map<UUID,Location> talks=new HashMap<>();
@@ -534,7 +534,8 @@ public final class CrFish extends JavaPlugin implements Listener {
     long balance(Player p){return p.getPersistentDataContainer().getOrDefault(wallet,PersistentDataType.LONG,(long)initial);}
 
     private final Map<String,String> catchSpecs=new HashMap<>();
-    Sell.Stack catchStack(ItemStack it){
+    Sell.Stack catchStack(ItemStack it){return catchStack(null,it);}
+    Sell.Stack catchStack(Player p,ItemStack it){
         if(it==null||it.getType()!=Material.SALMON||!it.hasItemMeta()||it.getAmount()<1)return null;
         var meta=it.getItemMeta();
         var data=meta.getPersistentDataContainer();
@@ -548,14 +549,14 @@ public final class CrFish extends JavaPlugin implements Listener {
             weight=Weighing.legacy(label.content());
         }
         if(weight<Weighing.units(15)||weight>Weighing.units(100))return null;
-        return new Sell.Stack(id,it.getAmount(),weight,journey.price(spec,data.getOrDefault(journey.mutation,PersistentDataType.INTEGER,0)));
+        return new Sell.Stack(id,it.getAmount(),weight,journey.price(p,spec,data.getOrDefault(journey.mutation,PersistentDataType.INTEGER,0)));
     }
     private void sell(Player p,String[] args){
         Sell.Mode mode=Sell.mode(args);
         if(mode==Sell.Mode.HELP){p.sendMessage(Component.text("/fish sell hand | all | inv"));return;}
         if(mode==Sell.Mode.INV){shop(p,true);return;}
         var bag=p.getInventory();
-        var batch=Sell.plan(mode,bag.getHeldItemSlot(),slot->catchStack(bag.getItem(slot)));
+        var batch=Sell.plan(mode,bag.getHeldItemSlot(),slot->catchStack(p,bag.getItem(slot)));
         if(batch.count()==0){p.sendMessage(Component.text(tr("missing")));return;}
         long bal=balance(p);
         if(!batch.allowed(bal)){p.sendMessage(Component.text(tr("balance")+" > 99999999"));return;}
@@ -568,25 +569,27 @@ public final class CrFish extends JavaPlugin implements Listener {
         Inventory inv;boolean selling,locked;int index,amount=1;
         public Inventory getInventory(){return inv;}
         String spec(){return (tab==0?baits:fish).get(index);}
-        int price(){return tab==0?fishery.price(spec()):journey.price(spec(),0);}
+        Player viewer;
+        int price(){return tab==0?fishery.price(spec()):journey.price(viewer,spec(),0);}
         Weighing.Sale shown;
         Weighing.Sale quote(Player player){
             String key=spec().split("/")[0];
             List<Weighing.Lot> stock=new ArrayList<>();
             for(int n=0;n<36;n++){
-                var stack=catchStack(player.getInventory().getItem(n));
+                var stack=catchStack(player,player.getInventory().getItem(n));
                 if(stack!=null&&key.equals(stack.id()))stock.add(new Weighing.Lot(n,stack.count(),stack.weight()));
             }
             var deal=Weighing.quote(stock,amount,price());
             if(deal==null)return null;
             long sum=0;
-            for(var lot:deal.lots())sum+=lot.count()*Weighing.value(catchStack(player.getInventory().getItem(lot.slot())).rate(),lot.weight());
+            for(var lot:deal.lots())sum+=lot.count()*Weighing.value(catchStack(player,player.getInventory().getItem(lot.slot())).rate(),lot.weight());
             return new Weighing.Sale(deal.lots(),deal.weight(),sum);
         }
         int tab,page,theme; boolean detail,plain;
         void show(Player p,int mode){tab=mode;selling=mode==1;detail=false;amount=1;open(p);}
         String name(String row){return tr("items."+row.split("/")[0]);}
         void open(Player p){
+            viewer=p;
             if(!allowed(p,"use")||tab==1&&!allowed(p,"sell")){p.closeInventory();return;}
             if(tab!=5)finish(p.getUniqueId());
             theme=theme(p);plain=basic(p)||(tab>=3&&tab!=5);
@@ -653,7 +656,7 @@ public final class CrFish extends JavaPlugin implements Listener {
              info.add(Component.text(tr("codex.bait")+" • "+name(baits.get(id/8))+(row.endsWith("/Bronze")?" / "+tr("codex.none"):"")));
              info.add(Component.text(tr("codex.size")+" • 15-100 cm"));
             }
-            info.add(Component.text((bait?fishery.price(row):journey.price(row,0))+" "+tr("coins")+(bait?"":"/kg"),NamedTextColor.GOLD));m.lore(info);icon.setItemMeta(m);return icon;
+            info.add(Component.text((bait?fishery.price(row):journey.price(viewer,row,0))+" "+tr("coins")+(bait?"":"/kg"),NamedTextColor.GOLD));m.lore(info);icon.setItemMeta(m);return icon;
         }
         Rod selected;
         int rodPage;
@@ -801,7 +804,7 @@ public final class CrFish extends JavaPlugin implements Listener {
      s.sendMessage("CrFish • crfish."+key);return false;
     }
     private void help(CommandSender s){FishHelp.show(s,"1",code.equals("id"));}
-    private void reload(CommandSender s){
+    void reload(CommandSender s){
       if(!allowed(s,"reload"))return;
       try{configure();journey.close();for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop)p.closeInventory();s.sendMessage("CrFish • OK");}
       catch(Exception ex){s.sendMessage(ex.getMessage());getLogger().warning(ex.toString());}
@@ -837,7 +840,8 @@ public final class CrFish extends JavaPlugin implements Listener {
           case "fx" -> {if(allowed(p,"admin"))journey.demo(p,args);}
           case "menu" -> journey.open(p,0);
           case "rods" -> new Shop().show(p,6);
-          case "admin" -> {if(allowed(p,"admin"))new Shop().show(p,3);}
+          case "events" -> journey.open(p,30);
+          case "admin" -> {if(allowed(p,"admin"))journey.open(p,31);}
           case "talk" -> {if(args.length==2&&(!args[1].equals("sell")||allowed(p,"sell")))respond(p,args[1]);}
           case "sell" -> {if(allowed(p,"sell"))sell(p,args);}
           case "shop" -> shop(p,args.length==2&&args[1].equalsIgnoreCase("sell"));

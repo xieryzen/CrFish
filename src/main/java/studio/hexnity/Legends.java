@@ -5,7 +5,7 @@ final class Legends {
  static final int[] MULT={1,2,3,4,5,10,1},TINT={0,0xffbe32,0x7bfff6,0x8fcaff,0x8764ff,0xff91ef,0xfaffcc};
  static final String[] RANK={"Bronze","Silver","Gold","Epic","Legendary","Mythic","Divine"};
  static final int[] COLORS={0x76ccee,0x78ffab,0x3690ff,0xb475ff,0xffc539,0xff3157,0xfff6bc};
- static final String[] EVENTS={"Calm","Blood Moon","Thunder Hunt","Rainbow Tide","Aurora Night","Abyss Awakening","Golden Hour"};
+ static final String[] EVENTS={"Calm","Blood Moon","Thunder Hunt","Rainbow Tide","Aurora Night","Abyss Awakening","Golden Hour","Rain Blessing","Lucky Tide","Market Rush","Fishing Frenzy","Treasure Surge","Celestial Blessing"};
  static int event(long ticks,boolean storm,boolean thunder){
   int hour=Math.floorMod(ticks,24000);
   if(thunder)return 2;

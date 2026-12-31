@@ -40,27 +40,10 @@ final class Market implements Listener {
             catch(IllegalArgumentException ex){plugin.getLogger().warning(ex.getMessage());}
             if(anchor==null||anchor.getWorld()==null){
                 anchor=null;
-                plugin.getLogger().warning("Marin location unavailable. Use /fish npc here");
+                plugin.getLogger().warning("Marin location unavailable. Use /fish npc spawn");
             }
             return;
         }
-        if(!settings.getBoolean("auto-place",true))return;
-        if(new File(file.getParentFile(),"merchant-state.yml").isFile()
-                && Bukkit.getPluginManager().isPluginEnabled("Citizens")){
-            plugin.getLogger().warning("Legacy Marin detected. Retire only the old Marin NPC, then use /fish npc here.");
-            return;
-        }
-        World w=Bukkit.getWorlds().getFirst(); Location s=w.getSpawnLocation();
-        for(int r=3;r<=8;r++)for(int[] offset:new int[][]{{0,r},{r,0},{0,-r},{-r,0}}){
-            int x=s.getBlockX()+offset[0],z=s.getBlockZ()+offset[1];
-            int y=w.getHighestBlockYAt(x,z,HeightMap.MOTION_BLOCKING_NO_LEAVES)+1;
-            if(y<=w.getMinHeight()||y+1>=w.getMaxHeight()||Math.abs(y-s.getBlockY())>8)continue;
-            var floor=w.getBlockAt(x,y-1,z).getType();
-            if(!floor.isSolid()||floor==Material.MAGMA_BLOCK||floor==Material.CACTUS||!w.getBlockAt(x,y,z).isEmpty()||!w.getBlockAt(x,y+1,z).isEmpty())continue;
-            Location loc=new Location(w,x+.5,y,z+.5);loc.setDirection(s.toVector().subtract(loc.toVector()).setY(0));
-            plugin.getLogger().info(place(loc));return;
-        }
-        plugin.getLogger().warning("No safe market spot. Run /fish npc here");
     }
     String place(Location at){
         YamlConfiguration saved=new YamlConfiguration();
@@ -142,13 +125,27 @@ final class Market implements Listener {
         }
     }
     private String status(){
-        if(anchor==null)return "/fish npc here";
+        if(anchor==null)return "/fish npc spawn";
         return name()+" • "+anchor.getWorld().getName()+" "+anchor.getBlockX()+" "+anchor.getBlockY()+" "+anchor.getBlockZ()
             +(actor!=null&&actor.isValid()?" • active":" • pending");
     }
     void admin(Player p,String[] args){
         if(!p.hasPermission("crfish.npc")&&!p.hasPermission("crfish.admin")){p.sendMessage("Missing crfish.npc");return;}
-        p.sendMessage(args.length==2&&args[1].equalsIgnoreCase("here")?place(p.getLocation()):status());
+        start();
+        String action=args.length==2?args[1].toLowerCase(Locale.ROOT):"status";
+        switch(action){
+            case "spawn" -> p.sendMessage(anchor!=null?status():place(p.getLocation()));
+            case "here" -> p.sendMessage(place(p.getLocation()));
+            case "move" -> p.sendMessage(anchor==null?status():place(p.getLocation()));
+            case "remove" -> {
+                try{
+                    java.nio.file.Files.deleteIfExists(file.toPath());
+                    anchor=null;stop();p.sendMessage("Marin • Removed");
+                }catch(IOException e){p.sendMessage("Marin • "+e.getMessage());}
+            }
+            case "tp" -> {if(anchor==null||!p.teleport(anchor.clone()))p.sendMessage(status());}
+            default -> p.sendMessage(status());
+        }
     }
     @EventHandler public void click(PlayerInteractEntityEvent e){interact(e);}
     @EventHandler public void clickAt(PlayerInteractAtEntityEvent e){interact(e);}
