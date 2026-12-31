@@ -1,6 +1,5 @@
 # CrFish   /   Marin   •   Paper Mannequin
 # ───────────────────────────────────────────
-auto-place: true
 name: Marin
 bubble: '[ • • • ]'
 aura: true
