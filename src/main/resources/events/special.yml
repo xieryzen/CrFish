@@ -1,0 +1,6 @@
+lucky-tide: {mode: AUTO, weight: 25, luck: 2.0}
+market-rush: {mode: AUTO, weight: 24, sell: 2.0}
+fishing-frenzy: {mode: AUTO, weight: 25, xp: 2.0}
+treasure-surge: {mode: AUTO, weight: 17, treasure: 3.0}
+abyss-awakening: {mode: AUTO, weight: 8, boss: 5.0}
+celestial-blessing: {mode: AUTO, weight: 1, all: 2.0}

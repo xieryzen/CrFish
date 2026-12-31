@@ -1,0 +1,7 @@
+minimum-players: 1
+min-minutes: 30
+max-minutes: 90
+duration-min: 5
+duration-max: 15
+cooldown-minutes: 60
+countdown-seconds: 60

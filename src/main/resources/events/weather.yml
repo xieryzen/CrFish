@@ -1,0 +1,6 @@
+rain-blessing: {mode: AUTO, luck: 1.5}
+thunder-hunt: {mode: AUTO, rare: 2.0}
+rainbow-tide: {mode: AUTO, mutation: 2.0}
+blood-moon: {mode: AUTO, mythic: 2.0}
+golden-hour: {mode: AUTO, sell: 1.5}
+aurora-night: {mode: AUTO, divine: 2.0, mutation: 1.5}
