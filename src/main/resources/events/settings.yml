@@ -1,0 +1,6 @@
+# AUTO follows world conditions plus scheduled events. MANUAL requires admin starts.
+mode: AUTO
+pity: true
+anti-afk: true
+performance: AUTO
+low-tps: 18
