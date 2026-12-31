@@ -1,4 +1,4 @@
-# CrFish 2.0.0-alpha.3 · Living Oceans
+# CrFish 2.0.0-alpha.4 · Living Oceans
 
 **Xiero** · Paper 1.21.11 · Java 21 · NPC Marin bawaan
 
@@ -6,8 +6,10 @@ Versi uji untuk server staging. Build lokal memakai definisi pengganti API. Komp
 
 ## Pasang di Pterodactyl
 
+[Pilih paket Java atau Crossplay dan cek port](INSTALASI.md)
+
 1. Matikan server uji. Cadangkan JAR, folder CrFish, serta data pemain di world. Pindahkan JAR CrFish lama keluar dari plugins.
-2. Upload ZIP Pterodactyl ke `/home/container` dan pilih **Unarchive**. Pastikan hanya ada satu JAR CrFish aktif. Pack lama akan terganti. Config baru dibuat saat start.
+2. Upload satu ZIP Java atau Crossplay ke `/home/container` dan pilih **Unarchive**. Pastikan hanya ada satu JAR CrFish aktif. Pack lama akan terganti. Config baru dibuat saat start.
 3. Alokasikan TCP 8127 ke server untuk pack bawaan atau atur HTTPS di `plugins/CrFish/pack/delivery.yml`. Bila menggunakan CDN, unggah ulang pack Java dari ZIP. Restart dan terima pack. Tanpa pack, menu menggunakan ikon standar.
 4. Jalankan `/fish`, lalu `/fish npc spawn` jika Marin belum ditempatkan. Citizens tidak diperlukan. Matikan hanya NPC Marin duplikat bila masih ada.
 5. Coba `/fish fx legendary`, `/fish fx mythic`, dan `/fish fx divine` di area terbuka. Jeda 6 detik. Demo terlihat di dunia, tanpa hadiah atau pengumuman global.
@@ -68,6 +70,6 @@ Gunakan kembali versi Java pack yang disertakan. Restart setelah perubahan jarin
 
 ## Validasi
 
-15 tes Java, pemeriksaan bytecode 34 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
+16 tes Java, pemeriksaan bytecode 36 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
 
 Untuk kompilasi terhadap API Paper asli, jalankan `mvn clean package` memakai JDK 21 pada folder source, lalu `bash test.sh "$PWD/CrFish-Pack.zip"`. Pack dikirim terpisah dari isi JAR dan disertakan di arsip source.
