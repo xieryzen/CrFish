@@ -1,4 +1,4 @@
-# CrFish 2.0.0-alpha.2 · Legends of the Deep
+# CrFish 2.0.0-alpha.3 · Living Oceans
 
 **Xiero** · Paper 1.21.11 · Java 21 · NPC Marin bawaan
 
@@ -9,7 +9,7 @@ Versi uji untuk server staging. Build lokal memakai definisi pengganti API. Komp
 1. Matikan server uji. Cadangkan JAR, folder CrFish, serta data pemain di world. Pindahkan JAR CrFish lama keluar dari plugins.
 2. Upload ZIP Pterodactyl ke `/home/container` dan pilih **Unarchive**. Pastikan hanya ada satu JAR CrFish aktif. Pack lama akan terganti. Config baru dibuat saat start.
 3. Alokasikan TCP 8127 ke server untuk pack bawaan atau atur HTTPS di `plugins/CrFish/pack/delivery.yml`. Bila menggunakan CDN, unggah ulang pack Java dari ZIP. Restart dan terima pack. Tanpa pack, menu menggunakan ikon standar.
-4. Jalankan `/fish`, lalu `/fish npc here` jika Marin belum ditempatkan. Citizens tidak diperlukan. Matikan hanya NPC Marin duplikat bila masih ada.
+4. Jalankan `/fish`, lalu `/fish npc spawn` jika Marin belum ditempatkan. Citizens tidak diperlukan. Matikan hanya NPC Marin duplikat bila masih ada.
 5. Coba `/fish fx legendary`, `/fish fx mythic`, dan `/fish fx divine` di area terbuka. Jeda 6 detik. Demo terlihat di dunia, tanpa hadiah atau pengumuman global.
 
 Untuk kembali ke RC.7, kosongkan tas terlebih dahulu. Matikan server dan pulihkan JAR, pack, folder serta data pemain dari cadangan yang sama. RC.7 tidak menghitung mutasi.
@@ -27,7 +27,7 @@ Gunakan `/fish help` untuk membuka kategori perintah sesuai izin. Klik nomor hal
 | `/fish sell inv` | Buka menu jual | crfish.sell |
 | `/fish pack` · `/fish hud large` | Kirim pack, atur HUD | crfish.use |
 | `/fish cast` | Memancing saat Spectator menghadap air | crfish.use |
-| `/fish npc here` | Pindahkan Marin | crfish.npc |
+| `/fish npc spawn` | Buat Marin | crfish.npc |
 | `/fish give Xiero shark 1` | Beri item contoh | crfish.give |
 | `/fish fx divine` | Demo tangkapan | crfish.admin |
 | `/fish reload` | Muat ulang aturan | crfish.reload |
@@ -61,7 +61,8 @@ Gunakan kembali versi Java pack yang disertakan. Restart setelah perubahan jarin
 
 - Tier lama tetap ada. Diamond memakai efek Epic, Platinum memakai Legendary, Mythical memakai Mythic dan berpeluang Divine. Boss memperoleh efek minimal Legendary. Bonus ini tidak otomatis mengubah harga dasar.
 - Golden ×2, Crystal ×3, Frozen ×4, Shadow ×5, Celestial ×10, Shiny ×1. Pasar mengubah harga dasar 90–110% setiap jam. Batas 99.999 koin per kg dan saldo 99.999.999.
-- Thunder Hunt dan Aurora Night menghasilkan varian Stormborn dan Aurora menggunakan model spesies dasar. Hujan meningkatkan mutasi, Blood Moon memberi peluang undian ulang, Abyss Awakening meningkatkan peluang boss, Golden Hour memberi bonus langsung 25% nilai tangkapan. Enam zona memberi preferensi spesies sesuai bioma dan ketinggian.
+- Buka [panduan Living Oceans](OCEANS.md) untuk `/fish admin`, `/fish events`, perintah NPC, bonus dan pengaturan otomatis.
+
 - Tali mengikuti model cast 30 joran dan kail dipertahankan saat minigame. Posisi dikalibrasi dari tangkapan layar FOV 70. Periksa lagi FOV, tangan kiri/kanan, serta skala GUI di klien.
 - Pengaturan radius berlaku untuk suara kemenangan dan jarak render model. Sebaran partikel mengikuti klien dan server. Efek kilat memakai partikel tanpa sambaran nyata.
 
