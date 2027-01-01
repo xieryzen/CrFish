@@ -2,23 +2,31 @@
   <img src="docs/media/legends.svg" width="100%" alt="CrFish 2.0 Alpha · Living Oceans · Xiero">
 </p>
 <p align="center">
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Java.zip"><img src="docs/media/java.svg" width="23%" alt="Unduh ZIP Java"></a>
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Crossplay.zip"><img src="docs/media/crossplay.svg" width="23%" alt="Unduh ZIP Crossplay"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Java.zip"><img src="docs/media/java.svg" width="23%" alt="Unduh ZIP Java"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Crossplay.zip"><img src="docs/media/crossplay.svg" width="23%" alt="Unduh ZIP Crossplay"></a>
   &nbsp;
   <a href="docs/PANDUAN.md"><img src="docs/media/guide.svg" width="23%" alt="Panduan lengkap"></a>
   &nbsp;
-  <a href="https://github.com/xieryzen/CrFish/releases/tag/v2.0.0-alpha.4"><img src="docs/media/notes.svg" width="23%" alt="Catatan rilis"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/tag/v2.0.0-alpha.5"><img src="docs/media/notes.svg" width="23%" alt="Catatan rilis"></a>
 </p>
 
 <p align="center"><strong>40 spesies &nbsp; · &nbsp; 30 joran &nbsp; · &nbsp; 6 mutasi &nbsp; · &nbsp; 12 tema waktu dan cuaca</strong></p>
 <p align="center"><a href="#instalasi">Instalasi</a> &nbsp; / &nbsp; <a href="#bermain">Bermain</a> &nbsp; / &nbsp; <a href="#perintah">Perintah</a> &nbsp; / &nbsp; <a href="#konfigurasi">Konfigurasi</a> &nbsp; / &nbsp; <a href="RODS.md">Katalog joran</a></p>
 
 > [!IMPORTANT]
-> **v2.0.0-alpha.4** ditujukan untuk server uji Paper 1.21.11 dengan Java 21. JAR dikompilasi memakai definisi API lokal. Pengujian langsung di Paper, klien Java, dan Geyser masih diperlukan.
+> **v2.0.0-alpha.5** ditujukan untuk server uji Paper 1.21.11 dengan Java 21. JAR dikompilasi memakai definisi API lokal. Pengujian langsung di Paper, klien Java, dan Geyser masih diperlukan.
+
+## Marin & Economy
+
+Klik Marin untuk membuka menu 54 slot yang sama dengan `/fish` setelah sapaan. Klik lagi untuk melewati waktu tunggu. Di Java, perbarui **JAR dan pack** bersamaan. Saat kail dilempar, tampilan orang ketiga memakai joran bawaan untuk menyelaraskan tali. Model 3D tetap tampil dalam sudut pandang orang pertama.
+
+**Beri koin** dengan `/fish coin give LikaLiku 1000`. Ganti nama contoh dengan nama pemain yang sedang online. Dari konsol, hilangkan garis miring.
+
+**[Aktifkan penukaran lewat Vault](docs/PANDUAN.md#ekonomi)** · Opsional, satu arah, nonaktif secara bawaan. Kurs awal 100 koin untuk 1 unit saldo server. Pembayaran baru diuji lewat simulasi.
 
 ## Living Oceans
 
-**[Panduan 12 event dan panel admin](docs/OCEANS.md)** · [JAR](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4.jar) · [Java Pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Java-Pack.zip)
+**[Panduan 12 event dan panel admin](docs/OCEANS.md)** · [JAR](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5.jar) · [Java Pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Java-Pack.zip)
 
 Marin menunggu penempatan admin pada instalasi baru. Lokasi lama tetap tersimpan sampai admin memakai `/fish npc remove`. Event berjalan otomatis per dunia. Atur mode AUTO, MANUAL atau DISABLED melalui panel.
 
@@ -26,8 +34,8 @@ Marin menunggu penempatan admin pada instalasi baru. Lokasi lama tetap tersimpan
 
 Buka `/fish` untuk memilih joran, membeli umpan, atau melihat koleksi. Klik kanan untuk melempar. Saat indikator masuk zona hijau, tekan **Space** atau **klik kanan**. Empat tarikan berhasil menyelesaikan satu fase.
 
-<img src="docs/media/journey.png" width="100%" alt="Simulasi menu dermaga, koleksi Fishing Dex, dan dialog Marin">
-<p align="center"><em>Pratinjau desain interaktif. Tampilan dan posisi elemen di klien bisa berbeda.</em></p>
+<img src="docs/media/journey.png" width="100%" alt="Menu dermaga saat siang dan malam">
+<p align="center"><em>Simulasi menu dari aset Java Pack. Tampilan dan posisi elemen di klien bisa berbeda.</em></p>
 
 | Di dermaga | Di perairan | Setelah menangkap ikan |
 | --- | --- | --- |
@@ -62,9 +70,9 @@ Harga jual mengikuti berat dan harga pasar per jam. Golden memberi pengali ×2, 
 
 | Server | Paket | Port tambahan dengan pack bawaan |
 | --- | --- | --- |
-| Java saja | [Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Java.zip) | **1** untuk CrFish |
-| Java + Bedrock sudah aktif | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Crossplay.zip) | **1** untuk CrFish |
-| Menambahkan Bedrock pada server Java | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Crossplay.zip) | **2** untuk CrFish dan Geyser di mesin yang sama |
+| Java saja | [Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Java.zip) | **1** untuk CrFish |
+| Java + Bedrock sudah aktif | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Crossplay.zip) | **1** untuk CrFish |
+| Menambahkan Bedrock pada server Java | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Crossplay.zip) | **2** untuk CrFish dan Geyser di mesin yang sama |
 
 > [!IMPORTANT]
 > **CrFish memakai satu port TCP tambahan** untuk pack Java, default `8127`. Jika port ini sudah dialokasikan, gunakan kembali. URL HTTPS eksternal menghilangkan kebutuhan port pack lokal. Geyser NetherNet memakai nomor port terpisah, contoh `19132/TCP + UDP`. Paket Crossplay tidak menyertakan Geyser, Floodgate atau ViaVersion.
@@ -74,7 +82,7 @@ Harga jual mengikuti berat dan harga pasar per jam. Golden memberi pengali ×2, 
 3. Buka [panduan port, firewall dan Geyser](docs/INSTALASI.md). Sesuaikan `plugins/CrFish/pack/delivery.yml` dengan allocation hosting. Restart penuh.
 4. Terima pack di Java dan jalankan `/fish`. Gunakan `/fish npc spawn` untuk menempatkan Marin.
 
-[Source + pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Source.zip) · [SHA256SUMS](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/SHA256SUMS.txt)
+[Source + pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Source.zip) · [SHA256SUMS](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/SHA256SUMS.txt)
 
 ## Perintah
 
@@ -93,6 +101,9 @@ Ketik **`/fish help`** untuk membuka panduan sesuai akses. Klik nomor halaman un
 
 | Perintah pemain | Fungsi | Izin |
 | --- | --- | --- |
+| `/fish balance` | Lihat koin sendiri | `crfish.use` |
+| `/fish convert <jumlah>` | Cek kurs sebelum menukar | `crfish.use` + `crfish.convert` |
+| `/fish convert <jumlah> confirm` | Konfirmasi dalam 30 detik | `crfish.use` + `crfish.convert` |
 | `/fish` | Buka menu utama | `crfish.use` |
 | `/fish shop` · `/fish rods` | Buka pasar atau katalog joran | `crfish.use` |
 | `/fish sell hand` | Jual satu stack di tangan utama | `crfish.sell` |
@@ -106,6 +117,10 @@ Ketik **`/fish help`** untuk membuka panduan sesuai akses. Klik nomor halaman un
 
 | Perintah | Fungsi | Izin |
 | --- | --- | --- |
+| `/fish coin check <pemain>` | Cek koin pemain online | `crfish.coin.admin` |
+| `/fish coin give <pemain> <jumlah>` | Tambah koin | `crfish.coin.admin` |
+| `/fish coin take <pemain> <jumlah>` | Kurangi koin | `crfish.coin.admin` |
+| `/fish coin set <pemain> <jumlah>` | Tetapkan saldo koin | `crfish.coin.admin` |
 | `/fish admin` | Panel konfigurasi dan event | `crfish.admin` |
 | `/fish npc spawn` · `move` · `here` | Tempatkan atau pindahkan Marin | `crfish.npc` |
 | `/fish npc status` · `tp` · `remove` | Cek, kunjungi atau hapus Marin | `crfish.npc` |
@@ -133,14 +148,14 @@ Semua jalur berikut berada di `plugins/CrFish/`. File baru dibuat saat server me
 <details>
 <summary><strong>Build dan pengujian lokal</strong></summary>
 
-Unduh [arsip source beserta pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.4/CrFish-2.0.0-alpha.4-Source.zip). Ekstrak, lalu jalankan dengan JDK 21 dan Maven.
+Unduh [arsip source beserta pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Source.zip). Ekstrak, lalu jalankan dengan JDK 21 dan Maven.
 
 ```bash
 mvn clean package
 bash test.sh "$PWD/CrFish-Pack.zip"
 ```
 
-Build alpha ini melewati 16 tes lokal dan pemeriksaan bytecode 36 class. Pengujian simulasi mencakup demo, klaim hadiah, tahapan boss, dan navigasi menu. Periksa kembali posisi tali, penyimpanan tas setelah restart, tampilan pack, dan performa dengan beberapa pemain sebelum dipakai di server utama.
+Build alpha ini melewati 17 tes lokal dan pemeriksaan bytecode 39 class. Pengujian simulasi mencakup demo, klaim hadiah, tahapan boss, dan navigasi menu. Periksa kembali posisi tali, penyimpanan tas setelah restart, tampilan pack, dan performa dengan beberapa pemain sebelum dipakai di server utama.
 
 </details>
 
