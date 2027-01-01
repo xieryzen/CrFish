@@ -1,0 +1,3 @@
+# COINS = CrFish internal. VAULT = server money (requires Vault + Economy).
+# 1 unit in price files = 1 unit of provider money. No balance migration.
+mode: COINS
