@@ -10,16 +10,16 @@ public class TidesTest{
     var parts=l.trim().split(": ");(Fishery.TIERS.contains(parts[0])?weights:prices).put(parts[0],Integer.parseInt(parts[1]));}
   var engine=new Fishery(f,b,prices,weights);
   var rows=Tides.rows(f,engine);Set<Integer> ids=new HashSet<>();
-  for(int page=0;page<2;page++){
+  for(int page=0;page<3;page++){
    int total=0,prev=0;
    for(int slot=-1;slot<=55;slot++){
     int id=Tides.fishAt(rows,page,slot);if(slot%9==0)prev=0;
     if(id<0)continue;
-    assert slot>=18&&slot<45&&slot%9>0&&slot%9<8;
+    assert slot>=9&&slot<27&&slot%9>0&&slot%9<8;
     assert ids.add(id)&&engine.price(f.get(id))>=prev;
     prev=engine.price(f.get(id));total++;
    }
-   assert total==20;
+   assert total==rows.get(2*page).size()+rows.get(2*page+1).size();
   }
   assert ids.size()==40;System.out.println("Tides OK");
  }

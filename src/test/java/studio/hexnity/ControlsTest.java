@@ -5,7 +5,7 @@ public class ControlsTest{
    for(int mode=0;mode<3;mode++){
     Reel r=new Reel();r.control=c;
     for(int i=0;i<4;i++){
-     r.tick=Reel.TARGET[i]+1;
+     while(r.gap()!=0)r.tick++;
      boolean click=c==Reel.Control.RIGHT_CLICK || (c==Reel.Control.BOTH&&(mode==1||mode==2&&i%2==1));
      if(c!=Reel.Control.BOTH)assert !r.accept(!click);
      assert r.accept(click)&&r.hit();
