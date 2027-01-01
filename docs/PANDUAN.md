@@ -1,4 +1,4 @@
-# CrFish 2.0.0-alpha.4 · Living Oceans
+# CrFish 2.0.0-alpha.5 · Living Oceans
 
 **Xiero** · Paper 1.21.11 · Java 21 · NPC Marin bawaan
 
@@ -22,6 +22,13 @@ Gunakan `/fish help` untuk membuka kategori perintah sesuai izin. Klik nomor hal
 
 | Perintah | Fungsi | Izin |
 |---|---|---|
+| `/fish balance` | Lihat koin sendiri | `crfish.use` |
+| `/fish convert <jumlah>` | Cek kurs sebelum menukar | `crfish.use` + `crfish.convert` |
+| `/fish convert <jumlah> confirm` | Konfirmasi dalam 30 detik | `crfish.use` + `crfish.convert` |
+| `/fish coin check <pemain>` | Cek koin pemain online | `crfish.coin.admin` |
+| `/fish coin give <pemain> <jumlah>` | Tambah koin | `crfish.coin.admin` |
+| `/fish coin take <pemain> <jumlah>` | Kurangi koin | `crfish.coin.admin` |
+| `/fish coin set <pemain> <jumlah>` | Tetapkan saldo koin | `crfish.coin.admin` |
 | `/fish` | Menu utama | crfish.use |
 | `/fish shop` · `/fish rods` · `/fish codex` | Toko, joran, katalog lama | crfish.use |
 | `/fish sell hand` | Jual satu stack di tangan utama | crfish.sell |
@@ -35,6 +42,24 @@ Gunakan `/fish help` untuk membuka kategori perintah sesuai izin. Klik nomor hal
 | `/fish reload` | Muat ulang aturan | crfish.reload |
 
 Pemain memerlukan crfish.use. Hak jual dan penggunaan aktif secara default. Izin admin untuk OP. Autosell 5 menit untuk pemain, 2 dan 1 menit membutuhkan crfish.auto.2 atau crfish.auto.1. Penjualan otomatis memakai saldo Fish Meat virtual yang bertambah satu tiap tangkapan, tanpa mengambil koleksi ikan.
+
+## Ekonomi
+
+Koin CrFish dan saldo server terpisah. Untuk memberi 1.000 koin, gunakan `/fish coin give LikaLiku 1000` saat pemain online. Ganti nama sesuai IGN. Di konsol, hilangkan `/`. Izin pengelolaan koin diberikan kepada OP secara bawaan.
+
+1. Pasang Vault dan satu penyedia Economy yang terdaftar di Vault, misalnya EssentialsX Economy. Tanpa keduanya, toko tetap memakai koin.
+2. Jalankan CrFish sekali. Di `plugins/CrFish/shop/exchange.yml`, atur kurs lalu ubah `enabled` menjadi `true`. Restart server.
+3. Cek `/fish balance` dan saldo server. Ketik `/fish convert 100` untuk melihat penawaran. Ketik `/fish convert 100 confirm` dalam 30 detik. Periksa kedua saldo setelah transaksi.
+
+| Pengaturan | Nilai bawaan | Fungsi |
+| --- | --- | --- |
+| `coins-per-lot` | 100 | Jumlah harus kelipatan ini |
+| `money-per-lot` | 1 | Saldo server per kelipatan |
+| `max-coins` | 100000 | Batas per transaksi |
+| `cooldown-seconds` | 5 | Jeda antarkonfirmasi |
+| `keep-starting-balance` | true | Sisakan saldo awal dari `shop.start` di `shop/buy.yml` |
+
+Penukaran hanya dari koin ke saldo server. Jika penyedia menolak transaksi, koin dikembalikan. Jika hasilnya tidak pasti, penukaran pemain diblokir. Cocokkan `plugins/CrFish/data/exchange/<UUID>.pending` dengan log transaksi Economy dan kedua saldo. Setelah rekonsiliasi, pindahkan file ke arsip saat server mati. Jangan membayar ulang sebelum memeriksa catatan. Uji di server percobaan sebelum mengaktifkan ekonomi.
 
 ## Main
 
@@ -70,6 +95,6 @@ Gunakan kembali versi Java pack yang disertakan. Restart setelah perubahan jarin
 
 ## Validasi
 
-16 tes Java, pemeriksaan bytecode 36 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
+17 tes Java, pemeriksaan bytecode 39 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
 
 Untuk kompilasi terhadap API Paper asli, jalankan `mvn clean package` memakai JDK 21 pada folder source, lalu `bash test.sh "$PWD/CrFish-Pack.zip"`. Pack dikirim terpisah dari isi JAR dan disertakan di arsip source.
