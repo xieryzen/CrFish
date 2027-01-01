@@ -16,9 +16,9 @@ final class Layout{
   root=folder.toPath();Files.createDirectories(root.resolve("data"));
   Path main=root.resolve("config.yml");
   boolean old=Files.exists(main)&&load(main).getInt("schema",0)!=1;
-  var names=new ArrayList<>(List.of("events/settings","events/weather","events/special","events/multipliers","events/announcements","events/scheduler","journey/modules","journey/effects","journey/gameplay","fishing/settings","fishing/rods","fishing/fish","fishing/bait","fishing/rarity","shop/buy","shop/sell","shop/display","shop/exchange","npc/marin","pack/delivery"));
+  var names=new ArrayList<>(List.of("events/settings","events/weather","events/special","events/multipliers","events/announcements","events/scheduler","journey/modules","journey/effects","journey/gameplay","fishing/settings","fishing/rods","fishing/fish","fishing/bait","fishing/rarity","shop/buy","shop/sell","shop/display","shop/exchange","shop/currency","fishing/reel","npc/marin","pack/delivery"));
   for(String code:codes){names.add("lang/"+code);names.add("npc/dialogue/"+code);}
-  names.add("config");
+  names.add("updates");names.add("config");
   var legacy=new LinkedHashMap<String,String>();
   if(old)legacy.put("config.yml","config");
   legacy.put("prices.yml","prices");legacy.put("merchant.yml","npc/marin");legacy.put("delivery.yml","pack/delivery");
@@ -35,10 +35,23 @@ final class Layout{
    Path p=root.resolve(name+".yml");boolean existing=Files.exists(p)&&!(name.equals("config")&&old);
    if(existing){
     var active=load(p);
-    if(name.startsWith("lang/")&&!active.contains("pull")){
-     String code=name.substring(5);
-     Files.createDirectories(backup.resolve("lang"));Files.copy(p,backup.resolve(name+".yml"));
-     active.set("pull",switch(code){case "ms","id"->"TARIK";case "es"->"TIRA";case "pt"->"PUXE";default->"REEL";});
+    var defaults=new YamlConfiguration();
+    try(var in=Layout.class.getResourceAsStream("/"+name+".yml")){
+     defaults.loadFromString(new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
+    }
+    boolean changed=false;
+    for(String key:defaults.getKeys(true)){
+     if(defaults.isConfigurationSection(key)||active.contains(key))continue;
+     for(int i=key.indexOf('.');i>=0;i=key.indexOf('.',i+1)){
+      String parent=key.substring(0,i);
+      if(active.contains(parent)&&!active.isConfigurationSection(parent))
+       throw new IOException("Conflicting setting "+name+"."+parent);
+     }
+     active.set(key,defaults.get(key));changed=true;
+    }
+    if(changed){
+     Path copy=root.resolve("backups/config-"+System.currentTimeMillis()).resolve(name+".yml");
+     Files.createDirectories(copy.getParent());Files.copy(p,copy);
      write(p,active.saveToString());
     }
     files.put(name,active);continue;
@@ -53,7 +66,7 @@ final class Layout{
      if(src.contains(key)&&!src.getString(key).startsWith("Welcome to the pier!")&&!src.getString(key).startsWith("Selamat datang di dermaga!"))y.set("ask",src.getString(key));
     }
    }
-   if(old&&name.equals("fishing/settings"))y.set("controls","BOTH");
+   
    write(p,y.saveToString());files.put(name,y);
   }
   for(String key:List.of("merchant-state.yml")){

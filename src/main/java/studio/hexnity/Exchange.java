@@ -26,6 +26,7 @@ final class Exchange {
     }
     void run(CrFish c,Player p,String[] args){
         if(!c.allowed(p,"convert"))return;
+        if(c.vaultMode){p.sendMessage("CrFish • Vault • /fish balance");return;}
         UUID id=p.getUniqueId();
         var cfg=c.layout.get("shop/exchange");
         var j=c.journey;

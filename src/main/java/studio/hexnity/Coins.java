@@ -20,6 +20,7 @@ final class Coins {
     }
     static void command(CrFish c,CommandSender sender,String[] args) {
         if(!c.allowed(sender,"coin.admin"))return;
+        if(c.vaultMode){sender.sendMessage("CrFish • Vault /eco give <player> <amount> (EssentialsX)");return;}
         String op=args.length>1?args[1].toLowerCase(Locale.ROOT):"";
         boolean id=c.code.equals("id");
         if(!(op.equals("check")&&args.length==3||args.length==4&&java.util.Set.of("set","give","take").contains(op))){

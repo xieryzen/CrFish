@@ -20,7 +20,7 @@ final class FishHelp {
         new Entry(0,"","help [page]","Command guide","Panduan perintah"),
         new Entry(0,"","help perms","My access","Izin aktif"),
         new Entry(0,"use","","Fishing menu","Menu utama"),
-        new Entry(0,"use","balance","My coins","Saldo saya"),
+        new Entry(0,"use","balance","My balance","Saldo saya"),
         new Entry(0,"use","events","Forecast","Prakiraan"),
         new Entry(0,"use","menu","Open menu","Buka menu"),
         new Entry(0,"use","shop","Buy bait","Toko umpan"),
@@ -87,9 +87,12 @@ final class FishHelp {
     static Component link(String label,String arg){
         return Component.text(label,AQUA).clickEvent(ClickEvent.runCommand("/fish help "+arg));
     }
-    static void show(CommandSender s,String arg,boolean id){
+    static List<Entry> active(boolean op,Predicate<String> has,boolean vault){
+        return entries(op,has).stream().filter(e->!vault||!Set.of("coin","convert").contains(e.root())).toList();
+    }
+    static void show(CommandSender s,String arg,boolean id,boolean vault){
         boolean op=s.isOp();
-        List<Entry> rows=entries(op,s::hasPermission);
+        List<Entry> rows=active(op,s::hasPermission,vault);
         List<Integer> pages=sections(rows);
         boolean perms=arg.equalsIgnoreCase("perms");
         int page=1;

@@ -99,7 +99,7 @@ public final class CrFish extends JavaPlugin implements Listener {
     private String cue(Reel.Control c){return tr("pull");}
     Layout layout;
     String code="en";
-    private List<List<Integer>> rows;
+    List<List<Integer>> rows;
     private int day,sunset,night;
     private boolean weather;
     int theme(Player p){World w=p.getWorld();return Tides.theme(w.getTime(),weather&&w.hasStorm(),weather&&w.isThundering(),day,sunset,night);}
@@ -293,7 +293,11 @@ public final class CrFish extends JavaPlugin implements Listener {
             },30);
         }
     }
+    private java.util.concurrent.ScheduledExecutorService updater;
     public void onEnable(){
+        var root=getDataFolder().toPath().toAbsolutePath().normalize();
+        try{Updater.pack(root);}catch(Exception e){getLogger().warning("Pack update skipped: "+e);}
+
         configure();delivery();journey=new Journey(this);
 
         castBait=new NamespacedKey(this,"cast_bait");
@@ -303,9 +307,21 @@ public final class CrFish extends JavaPlugin implements Listener {
         getServer().getScheduler().runTaskTimer(this,this::update,1,1);
         Bukkit.getScheduler().runTaskTimer(this,this::refresh,20,20);
         market=new Market(this);
+        var options=layout.get("updates");
+        if(options.getBoolean("enabled",true)){
+            var dir=getServer().getUpdateFolderFile().toPath().toAbsolutePath().normalize();
+            var log=getLogger();
+            updater=java.util.concurrent.Executors.newSingleThreadScheduledExecutor(
+                Thread.ofPlatform().daemon().name("CrFish-updater").factory());
+            updater.scheduleWithFixedDelay(()->{
+                try{Updater.check(root,dir,log);}
+                catch(Exception e){log.warning("Update skipped: "+e);}
+            },60,3600L*Math.clamp(options.getInt("interval-hours",6),1,168),java.util.concurrent.TimeUnit.SECONDS);
+        }
         Bukkit.getScheduler().runTaskTimer(this,this::animateRods,10,5);
     }
     public void onDisable(){
+        if(updater!=null)updater.shutdownNow();
         if(journey!=null)journey.stop();if(market!=null)market.stop();
         for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop)p.closeInventory();
         if(host!=null)host.close();loaded.clear();mobile.clear();
@@ -421,7 +437,7 @@ public final class CrFish extends JavaPlugin implements Listener {
             if(journey.epic(r)&&journey.fx("warning")&&r.tick<20&&!basic(p))p.sendActionBar(Component.text(journey.en("Something powerful is approaching...","Ada sesuatu yang kuat mendekat..."),NamedTextColor.GOLD));
             if(basic(p)){
                 int gap=r.gap();
-                boolean hit=Math.abs(gap)<=3;
+                boolean hit=gap>=-3&&gap<=3;
                 String bar="|".repeat(Math.clamp(10-Math.abs(gap)/2,0,10));
                 String msg=r.hits+" / 4   "+(r.complete()?tr("done"):hit?"> "+cue(r.control)+" <":bar+"   "+tr("wait"));
                 p.sendActionBar(Component.text(msg,hit?net.kyori.adventure.text.format.NamedTextColor.GREEN:net.kyori.adventure.text.format.NamedTextColor.YELLOW));
@@ -493,6 +509,8 @@ public final class CrFish extends JavaPlugin implements Listener {
         var l=new Layout(getDataFolder());
         String langCode=l.get("config").getString("language","en");
         if(!List.of(Layout.codes).contains(langCode))throw new IllegalArgumentException("language: en/id/ms/es/pt");
+        String mode=l.get("shop/currency").getString("mode","COINS").trim().toUpperCase(Locale.ROOT);
+        if(!Set.of("COINS","VAULT").contains(mode))throw new IllegalArgumentException("shop/currency.yml mode: COINS or VAULT");
         var settings=l.get("fishing/settings");var ctl=Reel.Control.valueOf(settings.getString("controls","BOTH").trim().toUpperCase(Locale.ROOT));
         var f=l.get("fishing/fish").getStringList("fish");var b=l.get("fishing/bait").getStringList("bait");
         Map<String,Integer> prices=new HashMap<>(),weights=new HashMap<>();
@@ -506,7 +524,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         if(!(0<d&&d<s&&s<n&&n<24000))throw new IllegalArgumentException("Check shop/display.yml");
         if(layout!=null&&(!f.equals(fish)||!b.equals(baits)))throw new IllegalArgumentException("Restart after editing catalogs");
         rods=Rod.read(l.get("fishing/rods"));auraEnabled=l.get("fishing/rods").getBoolean("aura-enabled",true);
-        exchange.invalidate();layout=l;code=langCode;control=ctl;fish=f;baits=b;fishery=economy;rows=grouped;day=d;sunset=s;night=n;weather=screen.getBoolean("weather",true);
+        exchange.invalidate();vaultMode=mode.equals("VAULT");layout=l;code=langCode;control=ctl;fish=f;baits=b;fishery=economy;rows=grouped;day=d;sunset=s;night=n;weather=screen.getBoolean("weather",true);
         minWait=Math.clamp(settings.getInt("bait-speed.min-wait-ticks",30),1,1200);
         maxWait=Math.clamp(settings.getInt("bait-speed.max-wait-ticks",60),minWait,1200);
         defaultSize=settings.getString("hud-size","large");if(!sizes.contains(defaultSize))defaultSize="large";
@@ -517,14 +535,24 @@ public final class CrFish extends JavaPlugin implements Listener {
         try(var rd=new java.io.InputStreamReader(getResource("lang/"+code+".yml"),java.nio.charset.StandardCharsets.UTF_8)){bundled=org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(rd);}
      }catch(Exception err){throw new IllegalStateException("CrFish configuration: "+err.getMessage(),err);}
     }
-    String tr(String k){return lang.getString(k,bundled.getString(k,english.getString(k,k)));}
+    String tr(String k){if(vaultMode&&k.equals("coins"))return code.equals("id")?"uang":"money";return lang.getString(k,bundled.getString(k,english.getString(k,k)));}
 
     Component shift(int n){return Component.text(String.valueOf((char)(0xe500+n))).font(Key.key("crfish:shop"));}
     Component line(int x,int y,String s){
         int w=6*s.length(),left=x-w/2;
         return shift(left).append(Component.text(s).font(Key.key("crfish:y"+y))).append(shift(-left-w));
     }
-    long balance(Player p){return p.getPersistentDataContainer().getOrDefault(wallet,PersistentDataType.LONG,(long)initial);}
+    boolean vaultMode;
+    String displayBalance(Player p){
+        long b=balance(p);return b<0?"--":(vaultMode?"$":"")+b;
+    }
+    boolean change(Player p,long delta){
+        if(vaultMode)return ServerMoney.transfer(this,p,delta);
+        long old=balance(p);
+        if(delta < -old || delta>Coins.LIMIT-old){p.sendMessage(tr("funds"));return false;}
+        p.getPersistentDataContainer().set(wallet,PersistentDataType.LONG,old+delta);return true;
+    }
+    long balance(Player p){if(vaultMode)return ServerMoney.whole(p);return p.getPersistentDataContainer().getOrDefault(wallet,PersistentDataType.LONG,(long)initial);}
 
     private final Map<String,String> catchSpecs=new HashMap<>();
     Sell.Stack catchStack(ItemStack it){return catchStack(null,it);}
@@ -552,11 +580,12 @@ public final class CrFish extends JavaPlugin implements Listener {
         var batch=Sell.plan(mode,bag.getHeldItemSlot(),slot->catchStack(p,bag.getItem(slot)));
         if(batch.count()==0){p.sendMessage(Component.text(tr("missing")));return;}
         long bal=balance(p);
-        if(!batch.allowed(bal)){p.sendMessage(Component.text(tr("balance")+" > 99999999"));return;}
+        if(!vaultMode&&!batch.allowed(bal)){p.sendMessage(Component.text(tr("balance")+" > 99999999"));return;}
+        if(!change(p,batch.coins()))return;
         for(int slot:batch.slots())bag.setItem(slot,null);
         bal+=batch.coins();
-        p.getPersistentDataContainer().set(wallet,PersistentDataType.LONG,bal);
-        p.sendMessage(Component.text(tr("done")+" | "+tr("sell")+" × "+batch.count()+" | "+Weighing.kg(batch.weight())+" kg | +"+batch.coins()+" "+tr("coins")+" | "+tr("balance")+" "+bal));
+
+        p.sendMessage(Component.text(tr("done")+" | "+tr("sell")+" × "+batch.count()+" | "+Weighing.kg(batch.weight())+" kg | +"+batch.coins()+" "+tr("coins")+" | "+tr("balance")+" "+displayBalance(p)));
     }
     final class Shop implements InventoryHolder {
         Inventory inv;boolean selling,locked;int index,amount=1;
@@ -585,52 +614,75 @@ public final class CrFish extends JavaPlugin implements Listener {
             viewer=p;
             if(!allowed(p,"use")||tab==1&&!allowed(p,"sell")){p.closeInventory();return;}
             finish(p.getUniqueId());
-            theme=theme(p);plain=basic(p)||tab>=3;
-            String caption=switch(tab){case 6->"FISH SHOP • "+rodLabel(0)+" • "+(rodPage+1)+"/2";case 3->"CrFish • Admin";case 4->say("settings");default->"FISH SHOP | "+balance(p);};
+            theme=theme(p);plain=basic(p);
+            String caption=switch(tab){case 6->"FISH SHOP • "+rodLabel(0)+" • "+(rodPage+1)+"/2";case 3->"CrFish • Admin";case 4->say("settings");default->"FISH SHOP | "+displayBalance(p);};
             Component title=Component.text(caption);
             shown=detail&&tab!=0?quote(p):null;
             String total=!detail?"":tab!=0?shown==null?"--":""+shown.coins():""+fishery.total(spec(),amount);
-            int variant=detail?5+tab:tab==0?0:1+2*(tab-1)+page;
-            if(tab==6&&!basic(p)){title=journey.title(p,"Rods  "+(rodPage+1)+"/2",1);}else if(!plain){
-             title=Component.empty().append(shift(-8)).append(Component.text(String.valueOf((char)(0xe900+theme*8+variant)),NamedTextColor.WHITE).font(Key.key("crfish:shop")).shadowColor(net.kyori.adventure.text.format.ShadowColor.none())).append(shift(-177));
-             title=title.append(label(93,21,""+balance(p)));
-             for(int k=0;k<3;k++)title=title.append(line(34+k*54,38,List.of(tr("buy"),tr("sell"),"Codex").get(k)).color(tab==k?NamedTextColor.BLACK:NamedTextColor.WHITE));
-             if(!detail&&tab==0){
-               title=title.append(label(88,58,tr("codex.bait"))).append(label(88,112,say("settings")+" ^"));
-               var sorted=PriceOrder.display(baits,fishery);
-               for(int k=0;k<5;k++){
-                int cost=fishery.price(baits.get(sorted.get(k)));
-                title=title.append(label(52+k*18,91,cost>999?(cost/1000)+"k":""+cost));
+            if(!plain){
+             boolean id=code.equals("id");
+             String buy=id?"BELI":"BUY",sell=id?"JUAL":"SELL";
+             if(tab>=3){
+              int panel=tab==6?(selected==null?66:67):tab==3?63:64;
+              String head=tab==6?(selected==null?rodLabel(0)+"  "+(rodPage+1)+"/2":buy+"  "+selected.price()):tab==3?"CrFish Admin":say("settings");
+              title=journey.stall(theme,panel,head);
+              if(panel==66)title=title.append(line(88,112,"MENU").color(NamedTextColor.BLACK));
+              if(panel==67)title=title.append(label(70,92,id?"Batal":"Back")).append(line(124,92,buy).color(NamedTextColor.BLACK));
+              if(panel==64)title=title.append(line(88,94,"SHOP").color(NamedTextColor.BLACK));
+             }else{
+              title=journey.stall(theme,detail?68+tab:60+tab,"FISH SHOP  "+displayBalance(p));
+              for(int k=0;k<3;k++)title=title.append(line(34+k*54,21,List.of(buy,sell,"CODEX").get(k)).color(tab==k?NamedTextColor.BLACK:NamedTextColor.WHITE));
+              if(!detail){
+               title=title.append(line(88,94,"MENU").color(NamedTextColor.BLACK));
+               if(tab==0){
+                title=title.append(label(34,56,id?"Jrn":"Rod")).append(label(142,56,"Dex")).append(label(88,76,id?"Pilih umpan":"Choose bait")).append(label(88,112,id?"Pengaturan":"Settings"));
+                var sorted=PriceOrder.display(baits,fishery);
+                for(int k=0;k<5;k++){
+                 int cost=fishery.price(baits.get(sorted.get(k)));
+                 title=title.append(label(52+k*18,56,cost>999999?(cost/1000000)+"m":cost>999?(cost/1000)+"k":""+cost));
+                }
+               }else{
+                for(int j=0;j<2;j++)title=title.append(label(160,39+18*j,""+rows.get(2*page+j).size()));
+                title=title.append(label(88,76,Fishery.TIERS.get(2*page)+" / "+Fishery.TIERS.get(2*page+1)))
+                 .append(label(16,112,"<")).append(label(160,112,">")).append(label(88,112,(page+1)+" / 3"));
                }
-             }else if(!detail){
-               for(int j=0;j<3;j++)title=title.append(label(160,57+18*j,""+rows.get(3*page+j).size()));
-             }
-             if(detail){
-              String itemName=name(spec());String priceTag=tab==0?""+price():tr("tier."+spec().split("/")[2])+" / "+price()+" kg";
-              title=title.append(label(106,55,itemName.substring(0,Math.min(itemName.length(),19)))).append(label(106,68,priceTag.substring(0,Math.min(19,priceTag.length()))))
-                .append(label(106,78,tab!=0&&shown!=null?Weighing.kg(shown.weight())+" kg":"x"+amount)).append(label(127,92,total)).append(label(61,112,""+amount)).append(line(133,112,tr(tab==0?"buy":"sell")).color(NamedTextColor.BLACK));
+              }else{
+               String itemName=name(spec()),unit=price()+(tab==0?" / item":" / kg");
+               title=title.append(label(104,36,itemName.substring(0,Math.min(itemName.length(),19)))).append(label(104,48,unit))
+                .append(label(104,60,tab!=0&&shown!=null?Weighing.kg(shown.weight())+" kg":"x"+amount))
+                .append(label(88,76,"TOTAL  "+total)).append(label(16,112,"<")).append(label(52,112,"-")).append(label(88,112,""+amount))
+                .append(label(124,112,"+")).append(line(88,94,tab==0?buy:tab==1?sell:sell+" >").color(NamedTextColor.BLACK));
+              }
              }
             }
             inv=Bukkit.createInventory(this,54,title);locked=false;
             if(tab>=3){extras(p);p.openInventory(inv);return;}
-            if(plain){inv.setItem(10,button(Material.FISHING_ROD,tr("buy")));inv.setItem(13,button(Material.COD,tr("sell")));inv.setItem(16,button(Material.BOOK,"Codex"));inv.setItem(4,button(Material.COMPASS,say("settings")));}
+            if(plain){
+             inv.setItem(1,button(Material.FISHING_ROD,tr("buy")));inv.setItem(4,button(Material.COD,tr("sell")));inv.setItem(7,button(Material.BOOK,"Codex"));
+             if(!detail)inv.setItem(40,button(Material.COMPASS,"Menu"));
+            }
             if(detail){
-              inv.setItem(19,icon(index,tab==0));
-              if(plain){inv.setItem(45,button(Material.ARROW,"<"));inv.setItem(46,button(Material.RED_DYE,"-"));inv.setItem(47,button(Material.PAPER,"x"+amount));inv.setItem(49,button(Material.LIME_DYE,"+"));inv.setItem(52,button(Material.EMERALD,tr(tab==0?"buy":"sell")+" • "+total));}
+              inv.setItem(10,icon(index,tab==0));
+              if(plain){inv.setItem(45,button(Material.ARROW,"<"));inv.setItem(47,button(Material.RED_DYE,"-"));inv.setItem(49,button(Material.PAPER,"x"+amount));inv.setItem(51,button(Material.LIME_DYE,"+"));inv.setItem(40,button(Material.EMERALD,tr(tab==0?"buy":"sell")+" • "+total));}
             }else if(tab==0){
-             inv.setItem(27,button(Material.FISHING_ROD,rodLabel(0)+" • 30"));
+             inv.setItem(10,button(Material.FISHING_ROD,rodLabel(0)+" • 30"));
+             inv.setItem(16,button(Material.BOOK,"Fishing Dex"));
+             if(!plain)for(int slot:new int[]{10,16}){
+              var it=inv.getItem(slot);var meta=it.getItemMeta();meta.setItemModel(new NamespacedKey("crfish",slot==10?"nav_3":"nav_1"));it.setItemMeta(meta);inv.setItem(slot,it);
+             }
+             if(plain)inv.setItem(49,button(Material.COMPASS,say("settings")));
              var ids=PriceOrder.display(baits,fishery);
-             for(int k=0;k<5;k++){inv.setItem(29+k,icon(ids.get(k),true));}
+             for(int k=0;k<5;k++)inv.setItem(11+k,icon(ids.get(k),true));
             }else{
              var materials=List.of(Material.COPPER_INGOT,Material.IRON_INGOT,Material.GOLD_INGOT,Material.DIAMOND,Material.AMETHYST_SHARD,Material.NETHER_STAR);
-             for(int i=0;i<3;i++){
-              int tier=page*3+i;int start=18+i*9;
+             for(int i=0;i<2;i++){
+              int tier=page*2+i;int start=9+i*9;
               ItemStack gem=button(materials.get(tier),tr("tier."+Fishery.TIERS.get(tier)));
               if(!plain){var meta=gem.getItemMeta();meta.setItemModel(new NamespacedKey("crfish","ui/tier"+(18+tier)));gem.setItemMeta(meta);}
               inv.setItem(start,gem);
               var group=rows.get(tier);for(int j=0;j<group.size();j++)inv.setItem(start+1+j,icon(group.get(j),false));
              }
-             if(plain){inv.setItem(45,button(Material.ARROW,"<"));inv.setItem(53,button(Material.ARROW,">"));}
+             if(plain){inv.setItem(49,button(Material.PAPER,(page+1)+" / 3"));inv.setItem(45,button(Material.ARROW,"<"));inv.setItem(53,button(Material.ARROW,">"));}
             }
             p.openInventory(inv);
         }
@@ -649,6 +701,7 @@ public final class CrFish extends JavaPlugin implements Listener {
         void rack(Player p){
             if(selected!=null){
                 inv.setItem(22,rodItem(selected,true,basic(p)));
+                if(!plain)return;
                 inv.setItem(30,button(Material.ARROW,rodLabel(6)));
                 inv.setItem(32,button(Material.EMERALD,rodLabel(5)+" • "+selected.price()+" "+tr("coins")));
                 return;
@@ -656,28 +709,30 @@ public final class CrFish extends JavaPlugin implements Listener {
             for(int j=0;j<15;j++)inv.setItem(11+j%5+9*(j/5),rodItem(rods.get(15*rodPage+j),true,basic(p)));
             if(rodPage>0)inv.setItem(45,button(Material.ARROW,"◀ 1/2"));
             if(rodPage==0)inv.setItem(53,button(Material.ARROW,"2/2 ▶"));
-            inv.setItem(49,button(Material.COMPASS,"Menu"));
-            inv.setItem(4,button(Material.GOLD_INGOT,balance(p)+" "+tr("coins")));
+            if(plain)inv.setItem(49,button(Material.COMPASS,"Menu"));
+            inv.setItem(4,button(Material.GOLD_INGOT,displayBalance(p)+" "+tr("coins")));
         }
         void rackClick(Player p,int n){
             if(selected!=null){
+                if(!plain&&n>=29&&n<=31)n=30;
+                if(!plain&&n>=32&&n<=34)n=32;
                 if(n==30){selected=null;open(p);return;}
                 if(n!=32)return;
                 Rod r=selected;
                 selected=null;
                 if(rodNamed(r.id())!=r){open(p);return;}
                 var bag=p.getInventory();int slot=bag.firstEmpty();long bal=balance(p);
-                if(bal<r.price())p.sendMessage(tr("funds"));
+                if(!vaultMode&&bal<r.price())p.sendMessage(tr("funds"));
                 else if(slot<0)p.sendMessage(tr("full"));
                 else{
                     ItemStack purchase=rodItem(r,false,false);
+                    if(!change(p,-r.price()))return;
                     bag.setItem(slot,purchase);
-                    p.getPersistentDataContainer().set(wallet,PersistentDataType.LONG,bal-r.price());
                     p.playSound(p.getLocation(),"entity.experience_orb.pickup",.6f,1.3f);
                 }
                 open(p);return;
             }
-            if(n==49){journey.open(p,0);return;}
+            if(n==49||(!plain&&n>=48&&n<=50)){journey.open(p,0);return;}
             if(n==45||n==53)rodPage=n==45?0:1;
             else{
                 int x=n%9-2,y=n/9-1;
@@ -690,7 +745,7 @@ public final class CrFish extends JavaPlugin implements Listener {
           if(tab==6){rack(p);return;}
           if(tab==3){inv.setItem(20,button(Material.COMPASS,"Marin • /fish npc here"));inv.setItem(22,button(Material.BOOK,"/fish reload"));inv.setItem(24,button(Material.CHEST,"FISH SHOP"));return;}
           inv.setItem(31,button(Material.FISHING_ROD,rodLabel(0)));inv.setItem(20,button(Material.BOOK,say("guide")));inv.setItem(22,button(Material.COD,say("stats")+" • "+stat(p,"count")+" / "+Weighing.kg(stat(p,"record"))+" kg"));
-          inv.setItem(24,button(Material.SPYGLASS,"HUD • "+size(p)));inv.setItem(40,button(Material.ARROW,"FISH SHOP"));
+          inv.setItem(24,button(Material.SPYGLASS,"HUD • "+size(p)));if(plain)inv.setItem(40,button(Material.ARROW,"FISH SHOP"));
         }
 
         void trade(Player p){
@@ -699,16 +754,17 @@ public final class CrFish extends JavaPlugin implements Listener {
             var bag=p.getInventory();
             if(!selling){
                 cost=fishery.total(spec(),amount);
-                if(bal<cost){p.sendMessage(Component.text(tr("funds")));return;}
+                if(!vaultMode&&bal<cost){p.sendMessage(Component.text(tr("funds")));return;}
                 if(bag.firstEmpty()<0){p.sendMessage(Component.text(tr("full")));return;}
-                ItemStack it=bait(index,amount);bag.setItem(bag.firstEmpty(),it);
+                ItemStack it=bait(index,amount);int free=bag.firstEmpty();if(!change(p,-cost))return;bag.setItem(free,it);
                 bal-=cost;
             }else{
                 var current=quote(p);
                 if(current==null){p.sendMessage(Component.text(tr("missing")));return;}
                 if(!current.equals(shown)){p.sendMessage(Component.text(tr("sell")+" • "+Weighing.kg(current.weight())+" kg = "+current.coins()+" "+tr("coins")+" ?"));return;}
                 cost=current.coins();
-                if(bal+cost>99999999L){p.sendMessage(Component.text(tr("balance")+" > 99999999"));return;}
+                if(!vaultMode&&bal+cost>99999999L){p.sendMessage(Component.text(tr("balance")+" > 99999999"));return;}
+                if(!change(p,cost))return;
                 for(var lot:current.lots()){
                     ItemStack item=bag.getItem(lot.slot()).clone();
                     int left=item.getAmount()-lot.count();
@@ -717,12 +773,12 @@ public final class CrFish extends JavaPlugin implements Listener {
                 }
                 bal+=cost;
             }
-            p.getPersistentDataContainer().set(wallet,PersistentDataType.LONG,bal);
-            p.sendMessage(Component.text(tr("done")+" | "+tr(selling?"sell":"buy")+" "+amount+" x "+tr("items."+spec().split("/")[0])+(selling?" | "+Weighing.kg(shown.weight())+" kg | +":" | -")+cost+" "+tr("coins")+" | "+tr("balance")+" "+bal));
+    
+            p.sendMessage(Component.text(tr("done")+" | "+tr(selling?"sell":"buy")+" "+amount+" x "+tr("items."+spec().split("/")[0])+(selling?" | "+Weighing.kg(shown.weight())+" kg | +":" | -")+cost+" "+tr("coins")+" | "+tr("balance")+" "+displayBalance(p)));
         }
     }
     void refresh(){
-     for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop s&&s.tab<3&&!s.locked&&(s.theme!=theme(p)||s.plain!=basic(p)))s.open(p);
+     for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop s&&!s.locked&&(s.theme!=theme(p)||s.plain!=basic(p)))s.open(p);
     }
     @EventHandler public void drag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Shop)e.setCancelled(true);}
     @EventHandler public void click(org.bukkit.event.inventory.InventoryClickEvent e){
@@ -733,23 +789,24 @@ public final class CrFish extends JavaPlugin implements Listener {
           if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=s||s.inv!=top)return;
           s.locked=false;if(!allowed(p,"use"))return;
           if(s.tab==6){s.rackClick(p,n);return;}
-          if((s.tab==0&&!s.detail&&n==27)||(s.tab==4&&n==31)){s.show(p,6);return;}
+          if(s.tab==0&&!s.detail&&(n==16||n==25)){journey.open(p,2);return;}
+          if((s.tab==0&&!s.detail&&(n==10||n==19))||(s.tab==4&&n==31)){s.show(p,6);return;}
           if(s.tab==3){if(!p.hasPermission("crfish.admin"))return;p.closeInventory();if(n==20&&market!=null)market.admin(p,new String[]{"npc","here"});if(n==22)reload(p);if(n==24)shop(p,false);return;}
-          if(s.tab==4){if(n==20){p.closeInventory();help(p);}if(n==24){p.getPersistentDataContainer().set(hudKey,PersistentDataType.STRING,sizes.get((sizes.indexOf(size(p))+1)%3));s.open(p);}if(n==40)s.show(p,0);return;}
-          if(n==0){journey.open(p,0);return;}
-          if(n<9||s.tab==0&&!s.detail&&n>=45){s.show(p,4);return;}
-          if(n<18){s.show(p,(n-9)/3);return;}
+          if(s.tab==4){if(n==20){p.closeInventory();help(p);}if(n==24){p.getPersistentDataContainer().set(hudKey,PersistentDataType.STRING,sizes.get((sizes.indexOf(size(p))+1)%3));s.open(p);}if(n==40||(!s.plain&&n>=39&&n<=41))s.show(p,0);return;}
+          if(n<9){s.show(p,n/3);return;}
+          if(!s.detail&&n>=39&&n<=41){journey.open(p,0);return;}
+          if(s.tab==0&&!s.detail&&n>=46&&n<=52){s.show(p,4);return;}
           if(s.detail){
             if(n==45){s.show(p,s.tab);return;}
-            if(n==46||n==49)s.amount=Math.clamp(s.amount+(n==46?-1:1),1,64);
-            else if(n>=50){
+            if(n==47||n==51)s.amount=Math.clamp(s.amount+(n==47?-1:1),1,64);
+            else if(n>=39&&n<=41){
               if(s.tab==2){if(!allowed(p,"sell"))return;s.selling=true;s.tab=1;}
               else if(!s.selling||allowed(p,"sell"))s.trade(p);
             }else return;
           }else if(s.tab==0){
-            int col=n%9-2;if((n/9!=3&&n/9!=4)||col<0||col>=5)return;
+            int col=n%9-2;if((n/9!=1&&n/9!=2)||col<0||col>=5)return;
             s.index=PriceOrder.clicked(col,baits,fishery);s.detail=true;
-          }else if(n==45||n==53){s.page=1-s.page;}
+          }else if(n==45||n==53){s.page=Math.floorMod(s.page+(n==45?-1:1),3);}
           else{int id=Tides.fishAt(rows,s.page,n);if(id<0)return;s.index=id;s.detail=true;}
           s.open(p);
         });
@@ -787,7 +844,7 @@ public final class CrFish extends JavaPlugin implements Listener {
      if(FishHelp.allowed(s::hasPermission,key))return true;
      s.sendMessage("CrFish • crfish."+key);return false;
     }
-    private void help(CommandSender s){FishHelp.show(s,"1",code.equals("id"));}
+    private void help(CommandSender s){FishHelp.show(s,"1",code.equals("id"),vaultMode);}
     void reload(CommandSender s){
       if(!allowed(s,"reload"))return;
       try{configure();journey.close();for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Shop)p.closeInventory();s.sendMessage("CrFish • OK");}
@@ -814,7 +871,7 @@ public final class CrFish extends JavaPlugin implements Listener {
     }
     public boolean onCommand(CommandSender sender,Command cmd,String label,String[] args){
         String sub=args.length==0?"menu":args[0].toLowerCase(Locale.ROOT);
-        if(sub.equals("help")){FishHelp.show(sender,args.length>1?args[1]:"1",code.equals("id"));return true;}
+        if(sub.equals("help")){FishHelp.show(sender,args.length>1?args[1]:"1",code.equals("id"),vaultMode);return true;}
         if(sub.equals("reload")){reload(sender);return true;}
         if(sub.equals("coin")){Coins.command(this,sender,args);return true;}
         if(sub.equals("give")){give(sender,args);return true;}
@@ -826,13 +883,13 @@ public final class CrFish extends JavaPlugin implements Listener {
           case "menu" -> journey.open(p,0);
           case "rods" -> new Shop().show(p,6);
           case "convert" -> exchange.run(this,p,args);
-          case "balance" -> p.sendMessage("CrFish • "+tr("balance")+" "+balance(p));
+          case "balance" -> p.sendMessage("CrFish • "+tr("balance")+" "+displayBalance(p));
           case "events" -> journey.open(p,30);
           case "admin" -> {if(allowed(p,"admin"))journey.open(p,31);}
           case "talk" -> {if(args.length==2&&(!args[1].equals("sell")||allowed(p,"sell")))respond(p,args[1]);}
           case "sell" -> {if(allowed(p,"sell"))sell(p,args);}
           case "shop" -> shop(p,args.length==2&&args[1].equalsIgnoreCase("sell"));
-          case "codex" -> {Shop menu=new Shop();if(args.length>1)for(int i=0;i<6;i++)if(Fishery.TIERS.get(i).equalsIgnoreCase(args[1]))menu.page=i/3;menu.show(p,2);}
+          case "codex" -> {Shop menu=new Shop();if(args.length>1)for(int i=0;i<6;i++)if(Fishery.TIERS.get(i).equalsIgnoreCase(args[1]))menu.page=i/2;menu.show(p,2);}
           case "cast" -> cast(p);
           case "bait" -> p.sendMessage(tr("autobait")+" • "+tr("alwaysOn"));
           case "buy" -> buy(p,args);
@@ -845,7 +902,7 @@ public final class CrFish extends JavaPlugin implements Listener {
 
     @Override public List<String> onTabComplete(CommandSender s,Command cmd,String label,String[] args){
         if(args.length==0)return List.of();
-        var entries=FishHelp.entries(s.isOp(),s::hasPermission);
+        var entries=FishHelp.active(s.isOp(),s::hasPermission,vaultMode);
         var options=new LinkedHashSet<>(FishHelp.suggest(entries,args));
         String sub=args[0].toLowerCase(Locale.ROOT);
         if(entries.stream().anyMatch(e->e.root().equals(sub))){

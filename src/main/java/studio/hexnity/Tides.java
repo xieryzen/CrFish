@@ -14,7 +14,7 @@ final class Tides{
   }return List.copyOf(out);
  }
  static int fishAt(List<List<Integer>> rows,int page,int slot){
-  if(slot<18||slot>=45||slot%9==0||slot%9==8)return -1;
-  var list=rows.get(3*page+slot/9-2);int j=slot%9-1;return j<list.size()?list.get(j):-1;
+  if(page<0||page>=3||slot<9||slot>=27||slot%9==0||slot%9==8)return -1;
+  var list=rows.get(2*page+slot/9-1);int j=slot%9-1;return j<list.size()?list.get(j):-1;
  }
 }
