@@ -16,7 +16,7 @@ final class Layout{
   root=folder.toPath();Files.createDirectories(root.resolve("data"));
   Path main=root.resolve("config.yml");
   boolean old=Files.exists(main)&&load(main).getInt("schema",0)!=1;
-  var names=new ArrayList<>(List.of("events/settings","events/weather","events/special","events/multipliers","events/announcements","events/scheduler","journey/modules","journey/effects","journey/gameplay","fishing/settings","fishing/rods","fishing/fish","fishing/bait","fishing/rarity","shop/buy","shop/sell","shop/display","npc/marin","pack/delivery"));
+  var names=new ArrayList<>(List.of("events/settings","events/weather","events/special","events/multipliers","events/announcements","events/scheduler","journey/modules","journey/effects","journey/gameplay","fishing/settings","fishing/rods","fishing/fish","fishing/bait","fishing/rarity","shop/buy","shop/sell","shop/display","shop/exchange","npc/marin","pack/delivery"));
   for(String code:codes){names.add("lang/"+code);names.add("npc/dialogue/"+code);}
   names.add("config");
   var legacy=new LinkedHashMap<String,String>();

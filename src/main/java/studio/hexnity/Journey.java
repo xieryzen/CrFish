@@ -14,6 +14,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.format.NamedTextColor;
 import static studio.hexnity.Legends.*;
+import static studio.hexnity.MarinMenu.*;
 import studio.hexnity.CrFish.Round;
 
 final class Journey implements Listener {
@@ -397,11 +398,53 @@ final class Journey implements Listener {
   if(c.basic(p))return Component.text(text);
   return c.shift(-8).append(Component.text(String.valueOf((char)(0xeb00+style*12+c.theme(p))),NamedTextColor.WHITE)
     .font(Key.key("crfish:journey")).shadowColor(net.kyori.adventure.text.format.ShadowColor.none())).append(c.shift(-177))
-    .append(c.line(88,6,text).color(NamedTextColor.WHITE));
+    .append(c.line(88,4,text).color(NamedTextColor.WHITE));
  }
  void skin(Page v,int slot,int j){
   var icon=v.inv.getItem(slot);if(icon==null)return;
   var m=icon.getItemMeta();m.setItemModel(new NamespacedKey("crfish","nav_"+j));icon.setItemMeta(m);v.inv.setItem(slot,icon);
+ }
+ Component heading(Player p,int n,String name){
+  int style=switch(n){case 0->0;case 2,12->2;case 5,6->3;default->1;};
+  Component header=title(p,name,style);
+  if(c.basic(p))return header;
+  if(n==0){
+   String[] shortNames=c.code.equals("id")?ID:EN;
+   for(int i=0;i<HOME_SLOTS.length;i++)
+    header=header.append(c.line(16+36*(i%5),37+36*(i/5),shortNames[i]).color(i==12?NamedTextColor.GOLD:NamedTextColor.WHITE));
+  }else if(n==5||n==6){
+   String[] names=n==5?new String[]{"Auto","Lava","Rain","Line"}:new String[]{"Off","5 min","2 min","1 min"};
+   for(int i=0;i<4;i++)header=header.append(c.line(34+i*36,73,names[i]).color(NamedTextColor.WHITE));
+  }
+  return header;
+ }
+ void home(Player p,Page v,String[] labels,String wallet,String xp,int dex){
+  c.finish(p.getUniqueId());
+  Material[] icons={Material.NAME_TAG,Material.COD,Material.BOOK,Material.COMPASS,Material.CLOCK,
+   Material.BOOK,Material.EMERALD,Material.FISHING_ROD,Material.GOLD_INGOT,Material.CHEST,
+   Material.IRON_INGOT,Material.CLOCK,Material.BARRIER,Material.NETHER_STAR,Material.BOOK};
+  int[] skinIds={12,13,8,14,15,1,2,3,16,5,4,6,11,7,9};
+  for(int i=0;i<HOME_SLOTS.length;i++){
+   int slot=HOME_SLOTS[i],target=DEST[i];
+   String name=switch(target){
+    case -1->en("Close","Tutup");
+    case 3->c.say("buy");case 17->c.say("sell");
+    case 16->"Marin • "+c.say("tip");case 30->"Living Oceans";
+    case 9->en("Daily quest","Misi harian");default->labels[target];};
+   String info=switch(target){
+    case 1,3,17->wallet;case 2->dex+"/40";case 4->xp;case 6->"Fish Meat ×"+get(p,"meat");
+    case 9->get(p,"daily")+"/"+cfg("daily-target",10,10000);
+    case 16->c.say("how");case 30->ocean.summary(tide(p.getWorld()));default->name;};
+   v.add(slot,icons[i],name,()->{
+    if(target==-1)p.closeInventory();
+    else if(target==17){if(c.allowed(p,"sell"))c.new Shop().show(p,1);}
+    else open(p,target);
+   },info);
+   if(!c.basic(p)){
+    if(skinIds[i]>=0)skin(v,slot,skinIds[i]);
+    v.actions.put(slot+9,v.actions.get(slot));
+   }
+  }
  }
  void open(Player p,int n){
   if(n>=31&&!c.allowed(p,"admin"))return;
@@ -410,27 +453,28 @@ final class Journey implements Listener {
   calendar(p);Page v=new Page();v.mode=n;v.theme=c.theme(p);
   String[] labels={"Fishing Menu","Profile","Fishing Dex","Fish Shop","Rods","Upgrades","Autosell","Backpack","Achievements","Marin","Tournament","Journal","Fishing Dex","Trophy","Aquarium","Rod Mastery"};
   if(c.code.equals("id"))labels=new String[]{"Menu Pancing","Profil","Koleksi Ikan","Fish Shop","Joran","Peningkatan","Jual Otomatis","Tas","Pencapaian","Marin","Turnamen","Jurnal","Koleksi Ikan","Trofi","Akuarium","Level Joran"};
-  String title=n>=30?(n==30?"Living Oceans":n>=41?EVENTS[n-40]:"CrFish Admin"):n>=20?en("Confirm","Konfirmasi"):labels[n];
-  v.inv=Bukkit.createInventory(v,n==0?45:54,title(p,title,n==0?0:n==2||n==12?2:1));
+  String title=n==16?"Marin":n>=30?(n==30?"Living Oceans":n>=41?EVENTS[n-40]:"CrFish Admin"):n>=20?en("Confirm","Konfirmasi"):labels[n];
+  v.inv=Bukkit.createInventory(v,54,heading(p,n,title));
   int dex=get(p,"dex");String id=rod(c.equipped(p));int lv=level(p,id);
   String wallet=c.tr("balance")+" "+c.balance(p),xp=id+" • Lv."+lv+" • "+get(p,"xp_"+id)+" XP";
   if(n!=0)v.add(49,Material.COMPASS,"Menu",()->open(p,0),wallet);
   if(n>=30){ocean.panel(p,v,n);p.openInventory(v.inv);return;}
   if(n==0){
-   int[] slots={4,18,20,22,24,26,36,38,42,44};
-   int[] ids={1,2,3,4,5,7,6,8,9,10};
-   Material[] icons={Material.NAME_TAG,Material.BOOK,Material.EMERALD,Material.FISHING_ROD,Material.IRON_INGOT,Material.CHEST,Material.GOLD_INGOT,Material.NETHER_STAR,Material.COD,Material.CLOCK};
-   for(int j=0;j<slots.length;j++){
-    int target=ids[j];v.add(slots[j],icons[j],labels[target],()->open(p,target),switch(target){case 1->wallet;case 2->dex+"/40";case 4->xp;case 6->"Fish Meat ×"+get(p,"meat");case 9->"Daily "+get(p,"daily");default->EVENTS[tide(p.getWorld())];});
-    if(!c.basic(p))skin(v,slots[j],j);
-   }
-   v.add(40,Material.BARRIER,en("Close","Tutup"),p::closeInventory);if(!c.basic(p))skin(v,40,11);
+   home(p,v,labels,wallet,xp,dex);
+  }else if(n==16){
+   v.add(13,Material.FISHING_ROD,c.say("tip"),()->{},c.say("how"));
+   v.add(20,Material.EMERALD,c.say("buy"),()->open(p,3));
+   v.add(22,Material.BOOK,labels[2],()->open(p,2));
+   v.add(24,Material.GOLD_INGOT,c.say("sell"),()->{if(c.allowed(p,"sell"))c.new Shop().show(p,1);},wallet);
+   v.add(31,Material.COD,en("Daily quest","Misi harian"),()->open(p,9));
   }else if(n==1){
    int z=zone(p.getLocation());
    v.add(13,Material.NAME_TAG,p.getName(),()->{},wallet,"Dex "+dex+"/40","Record "+Weighing.kg(c.stat(p,"record"))+" kg","Streak "+get(p,"streak"),(z<0?"":zones[z])+" • "+EVENTS[tide(p.getWorld())]);
    v.add(20,Material.FISHING_ROD,labels[15],()->open(p,15),xp);
    if(on("journal"))v.add(22,Material.BOOK,labels[11],()->open(p,11));
    if(on("titles"))v.add(24,Material.NAME_TAG,"Title • "+titles[get(p,"title")],()->set(p,"title",(get(p,"title")+1)%(1+Math.min(4,dex/10))),en("Cycle every 10 discoveries","Gelar baru tiap 10 penemuan"));
+   if(FishHelp.allowed(p::hasPermission,"convert")&&c.layout.get("shop/exchange").getBoolean("enabled",false))
+    v.add(30,Material.GOLD_INGOT,"Vault • "+wallet,()->{p.closeInventory();p.sendMessage("/fish convert "+c.layout.get("shop/exchange").getInt("coins-per-lot",100));},en("Exchange coins","Tukar koin"));
    v.add(32,Material.COMPASS,"Living Oceans",()->open(p,30),ocean.summary(tide(p.getWorld())));
    v.add(31,Material.CLOCK,labels[10],()->open(p,10));
   }else if(n==2||n==12||n==13||n==14){
@@ -483,7 +527,7 @@ final class Journey implements Listener {
    if(n==9){
     v.add(20,Material.FISHING_ROD,c.tr("buy"),()->open(p,3));
     v.add(22,Material.EMERALD,c.tr("sell"),()->c.new Shop().show(p,1));
-    v.add(24,Material.BOOK,en("Reel on green","Tarik saat hijau"),()->open(p,2),en("Four hits per phase","Empat kali per fase"));
+    v.add(24,Material.BOOK,en("Reel on green","Tarik saat hijau"),()->open(p,16),en("Four hits per phase","Empat kali per fase"));
    }else{
     if(on("achievements"))for(int j=0;j<4;j++){
      int i=j,need=new int[]{1,12,1,40}[i],have=get(p,new String[]{"total","dex","boss","dex"}[i]);

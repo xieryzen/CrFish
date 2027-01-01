@@ -1,14 +1,7 @@
 package studio.hexnity;
-import java.util.List;
 final class MarinMenu {
-    static final List<String> keys=List.of("buy","sell","tip","bye");
-    static int slot(boolean plain,int i){return plain?1+2*i:19+9*i;}
-    static int action(boolean plain,int n){
-        if(plain)return n>=1&&n<=7&&n%2==1?n/2:-1;
-        return n>=18&&n<54&&n%9>=1&&n%9<=7?n/9-2:-1;
-    }
-    static String fit(String s,int max){
-        String text=s.replaceAll("[^ -~À-ÿ¿¡]","?").strip();
-        return text.length()>max?text.substring(0,max-3)+"...":text;
-    }
+ static final int[] HOME_SLOTS={0,2,4,6,8,18,20,22,24,26,36,38,40,42,44};
+ static final String[] EN={"Me","Daily","Marin","Tide","Cup","Dex","Buy","Rods","Sell","Bag","Perks","Auto","Exit","Goals","Log"};
+ static final String[] ID={"Saya","Misi","Marin","Event","Lomba","Dex","Beli","Joran","Jual","Tas","Skill","Auto","Tutup","Trofi","Log"};
+ static final int[] DEST={1,9,16,30,10,2,3,4,17,7,5,6,-1,8,11};
 }

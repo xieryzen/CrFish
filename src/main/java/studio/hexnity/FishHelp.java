@@ -20,6 +20,7 @@ final class FishHelp {
         new Entry(0,"","help [page]","Command guide","Panduan perintah"),
         new Entry(0,"","help perms","My access","Izin aktif"),
         new Entry(0,"use","","Fishing menu","Menu utama"),
+        new Entry(0,"use","balance","My coins","Saldo saya"),
         new Entry(0,"use","events","Forecast","Prakiraan"),
         new Entry(0,"use","menu","Open menu","Buka menu"),
         new Entry(0,"use","shop","Buy bait","Toko umpan"),
@@ -30,6 +31,7 @@ final class FishHelp {
         new Entry(1,"use","cast","Spectator only","Mode penonton"),
         new Entry(1,"use","hud [size]","HUD scale","Skala HUD"),
         new Entry(1,"use","pack","Resend pack","Kirim pack"),
+        new Entry(2,"convert","convert <amount> [confirm]","Vault exchange","Tukar via Vault"),
         new Entry(2,"sell","sell hand","Held stack","Stack di tangan"),
         new Entry(2,"sell","sell inv","Select catches","Pilih ikan"),
         new Entry(2,"sell","sell all","Sell all fish","Jual semua ikan"),
@@ -50,12 +52,16 @@ final class FishHelp {
         new Entry(5,"admin","admin","Admin panel","Panel admin"),
         new Entry(5,"admin","fx legendary","Gold","Emas"),
         new Entry(5,"admin","fx mythic","Crimson","Merah"),
-        new Entry(5,"admin","fx divine","Starlight","Bintang")
+        new Entry(5,"admin","fx divine","Starlight","Bintang"),
+        new Entry(6,"coin.admin","coin check <player>","Balance","Cek"),
+        new Entry(6,"coin.admin","coin give <player> <amount>","Credit","Tambah"),
+        new Entry(6,"coin.admin","coin take <player> <amount>","Debit","Kurangi"),
+        new Entry(6,"coin.admin","coin set <player> <amount>","Set","Atur")
     );
     static boolean allowed(Predicate<String> has,String node){
         if(node.isEmpty()||has.test("crfish.admin"))return true;
         if(!has.test("crfish."+node))return false;
-        return !node.equals("sell")||has.test("crfish.use");
+        return !node.equals("sell")&&!node.equals("convert")||has.test("crfish.use");
     }
     static List<Entry> entries(boolean op,Predicate<String> has){
         return ALL.stream().filter(e->op||allowed(has,e.permission())).toList();
@@ -89,8 +95,8 @@ final class FishHelp {
         int page=1;
         try{page=Math.clamp(Integer.parseInt(arg),1,pages.size());}catch(NumberFormatException ignored){}
         int k=pages.get(page-1);
-        String[] names=id?new String[]{"Utama","Memancing","Penjualan","Dialog Marin","Pengelola","Admin & efek"}:
-                              new String[]{"Main","Fishing","Sales","Marin dialogue","Staff","Admin & FX"};
+        String[] names=id?new String[]{"Utama","Memancing","Penjualan","Dialog Marin","Pengelola","Admin & efek","Koin"}:
+                              new String[]{"Main","Fishing","Sales","Marin dialogue","Staff","Admin & FX","Coins"};
         String section=perms?(id?"Izin aktif":"My access"):names[k]+"  "+page+"/"+pages.size();
         s.sendMessage(Component.text("✦ CrFish  ",GOLD).append(Component.text(section,WHITE)).append(Component.text(op?"  OP":"",GOLD)));
         if(perms){
@@ -104,16 +110,18 @@ final class FishHelp {
         }
         String hint=switch(k){
             case 0->rows.stream().anyMatch(e->e.permission().equals("use"))?"crfish.use  •  help "+(id?"untuk semua":"for all"):(id?"Bantuan umum":"Public help");
-            case 2->"crfish.use + crfish.sell";
+            case 2->"crfish.use";
             case 3->"crfish.use • "+(id?"Saat dialog aktif":"During dialogue");
             case 4->id?"Izin tertera di setiap baris":"Permission shown per row";
             case 5->"crfish.admin";
+            case 6->"crfish.coin.admin";
             default->"crfish.use";
         };
         s.sendMessage(Component.text("  "+hint,GRAY));
         for(Entry e:rows)if(e.section()==k){
             String info=id?e.id():e.en();
             if(k==4)info="crfish."+e.permission();
+            if(k==2)info="crfish."+e.permission();
             if(k==3&&e.permission().equals("sell"))info="+ crfish.sell";
             s.sendMessage(Component.text("  /fish"+(e.syntax().isEmpty()?"":" "+e.syntax()),AQUA)
                 .clickEvent(ClickEvent.suggestCommand(e.suggestion()))
