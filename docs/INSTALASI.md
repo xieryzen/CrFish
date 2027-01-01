@@ -1,12 +1,12 @@
 # CrFish · Panduan instalasi Java dan Crossplay
 
-**Paper 1.21.11 · Java 21 · Prarilis**  |  [Rilis resmi](https://github.com/xieryzen/CrFish/releases/tag/v2.0.0-alpha.5)
+**Paper 1.21.11 · Java 21 · Rilis 2.0.0**  |  [Rilis resmi](https://github.com/xieryzen/CrFish/releases/tag/v2.0.0)
 
 > **CrFish memakai 1 port tambahan secara bawaan.** Port `8127/TCP` melayani unduhan resource pack Java. Pemain tetap masuk lewat port game. Nomor dari hosting boleh berbeda.
 
 ## 01　Pilih instalasi
 
-[Unduh Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Java.zip) · [Unduh Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0-alpha.5/CrFish-2.0.0-alpha.5-Crossplay.zip)
+[Unduh Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Java.zip) · [Unduh Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Crossplay.zip)
 
 Kedua ZIP berisi JAR dan pack yang sama. Perbedaannya ada pada panduan pemasangan. Gunakan satu paket saja.
 
@@ -33,7 +33,7 @@ Gunakan nomor berbeda untuk ketiga layanan. Jika Geyser menggunakan transport Ra
 3. Jalankan sekali agar konfigurasi dibuat, lalu matikan server. Untuk pembaruan, konfigurasi lama tetap digunakan. Dua paket memakai JAR yang sama dengan deteksi otomatis. Pilihan paket tidak mengubah siapa yang boleh masuk ke server.
 4. Siapkan port atau URL HTTPS di bawah, lalu restart penuh. Perubahan port perlu restart.
 
-> **Upgrade alpha.5** — Ganti JAR dan pack bersamaan. Jika memakai URL eksternal, unggah pack baru dan perbarui URL. Masuk ulang dan cek apakah klik Marin membuka menu yang sama dengan `/fish`. Penukaran koin opsional. Lihat bagian Ekonomi di PANDUAN.md.
+> **Upgrade 2.0.0** — Ganti JAR dan pack bersamaan. Jika memakai URL eksternal, unggah pack baru dan perbarui URL. Masuk ulang dan cek apakah klik Marin membuka menu yang sama dengan `/fish`. Penukaran koin opsional. Lihat bagian Ekonomi di PANDUAN.md.
 
 ## 03　Atur pengiriman pack Java
 
@@ -86,6 +86,18 @@ Untuk server Java yang baru menambah Bedrock, paket ini memerlukan plugin pihak 
 
 [Panduan Geyser](https://geysermc.org/wiki/geyser/setup/) · [Port dan allocation](https://geysermc.org/wiki/geyser/port-forwarding/) · [Floodgate](https://geysermc.org/wiki/floodgate/setup/)
 
+## Pembaruan otomatis
+
+**Dari alpha ke 2.0.0** pasang sekali secara manual saat server mati. Cadangkan folder dan pack lama. Ganti JAR dan pack sekaligus. Jangan hapus folder `plugins/CrFish`.
+
+**Mulai 2.0.0** CrFish memeriksa GitHub Latest satu menit setelah startup lalu setiap 6 jam. Hanya tag stabil `vX.Y.Z` yang lebih tinggi dengan JAR dan `SHA256SUMS.txt` yang sesuai akan diproses. Mode ini mempercayai penerbit repositori GitHub. SHA-256 memeriksa integritas unduhan.
+
+- CrFish mencadangkan JAR ke `plugins/CrFish/backups/` lalu menaruh penggantinya di `plugins/update/` dengan nama file saat ini. Paper mengganti JAR saat restart berikutnya. Nama file dapat tetap sama. Cek versi di log startup.
+- Nilai YAML dan daftar lama dipertahankan. CrFish menambah file dan kunci yang belum ada serta menyimpan salinan sebelum menulis ulang YAML. Format atau komentar bisa berubah. Data pemain tetap di lokasi semula.
+- Pack Java bawaan diperbarui dari JAR jika cocok dengan salinan yang dikelola. Pack kustom dan URL CDN perlu disesuaikan sendiri. Simpan cadangan dunia dan data pemain secara terpisah.
+- Edit `plugins/CrFish/updates.yml` dan restart. Gunakan `enabled: false` untuk menghentikan pemeriksaan, `interval-hours: 6` untuk jadwal (1–168 jam), atau `manage-pack: false` untuk mengelola pack sendiri. Jika pembaruan sudah menunggu, pindahkan JAR CrFish dari folder update sebelum restart untuk membatalkannya.
+- Untuk kembali ke versi sebelumnya, matikan server, pindahkan JAR aktif, pulihkan salinan `.jar.bak` sebagai `.jar` beserta pack dan konfigurasi yang sesuai, nonaktifkan update, lalu nyalakan server. Pastikan hanya satu JAR CrFish aktif.
+
 ## Cek setelah restart
 
 - **Console** — cari `CrFish pack HTTP listening on TCP` dan nomor yang dialokasikan, atau `CrFish HTTPS pack enabled`.
@@ -93,4 +105,4 @@ Untuk server Java yang baru menambah Bedrock, paket ini memerlukan plugin pihak 
 - **Port bentrok** — jika muncul `Java pack disabled (basic UI)`, cek detail log. Pastikan port bebas, ZIP pack ada dan valid.
 - **Marin** — jalankan `/fish npc spawn` di lokasi pilihan. Lokasi lama tetap dipakai sampai `/fish npc remove`.
 
-[Perintah dan gameplay](https://github.com/xieryzen/CrFish/blob/v2.0.0-alpha.5/docs/PANDUAN.md) · [Event dan panel admin](https://github.com/xieryzen/CrFish/blob/v2.0.0-alpha.5/docs/OCEANS.md)
+[Perintah dan gameplay](https://github.com/xieryzen/CrFish/blob/v2.0.0/docs/PANDUAN.md) · [Event dan panel admin](https://github.com/xieryzen/CrFish/blob/v2.0.0/docs/OCEANS.md)

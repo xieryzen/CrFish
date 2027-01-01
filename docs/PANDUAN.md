@@ -1,8 +1,8 @@
-# CrFish 2.0.0-alpha.5 · Living Oceans
+# CrFish 2.0.0 · Living Oceans
 
 **Xiero** · Paper 1.21.11 · Java 21 · NPC Marin bawaan
 
-Versi uji untuk server staging. Build lokal memakai definisi pengganti API. Kompatibilitas biner, tampilan klien, dan performa server asli belum terverifikasi.
+Uji di staging sebelum pemasangan produksi. Build lokal memakai definisi pengganti API. Kompatibilitas biner, tampilan klien, dan performa server asli belum terverifikasi.
 
 ## Pasang di Pterodactyl
 
@@ -44,6 +44,10 @@ Gunakan `/fish help` untuk membuka kategori perintah sesuai izin. Klik nomor hal
 Pemain memerlukan crfish.use. Hak jual dan penggunaan aktif secara default. Izin admin untuk OP. Autosell 5 menit untuk pemain, 2 dan 1 menit membutuhkan crfish.auto.2 atau crfish.auto.1. Penjualan otomatis memakai saldo Fish Meat virtual yang bertambah satu tiap tangkapan, tanpa mengambil koleksi ikan.
 
 ## Ekonomi
+
+Pilih mode di `plugins/CrFish/shop/currency.yml`. Gunakan `VAULT` untuk transaksi langsung melalui penyedia seperti EssentialsX Economy. Pembelian, penjualan dan hadiah memakai saldo server. Saldo lama tetap tersimpan. Perintah koin dan konversi hanya berlaku dalam mode `COINS`. [Detail dan pengaturan](MARKET.md).
+
+### Penukaran opsional dalam mode COINS
 
 Koin CrFish dan saldo server terpisah. Untuk memberi 1.000 koin, gunakan `/fish coin give LikaLiku 1000` saat pemain online. Ganti nama sesuai IGN. Di konsol, hilangkan `/`. Izin pengelolaan koin diberikan kepada OP secara bawaan.
 
@@ -95,6 +99,6 @@ Gunakan kembali versi Java pack yang disertakan. Restart setelah perubahan jarin
 
 ## Validasi
 
-17 tes Java, pemeriksaan bytecode 39 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
+18 tes Java, pemeriksaan bytecode 40 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
 
 Untuk kompilasi terhadap API Paper asli, jalankan `mvn clean package` memakai JDK 21 pada folder source, lalu `bash test.sh "$PWD/CrFish-Pack.zip"`. Pack dikirim terpisah dari isi JAR dan disertakan di arsip source.
