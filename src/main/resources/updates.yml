@@ -1,0 +1,5 @@
+# Stable releases only. Restart after editing.
+enabled: true
+interval-hours: 6
+# Replace only the unmodified bundled Java pack.
+manage-pack: true
