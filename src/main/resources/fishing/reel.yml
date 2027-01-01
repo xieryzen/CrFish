@@ -1,0 +1,5 @@
+# Each point gets a new speed, 20 ticks per second.
+min-period-ticks: 64
+max-period-ticks: 80
+# Time budget in slowest rotations. Passing a green zone keeps your progress.
+rotations: 5
