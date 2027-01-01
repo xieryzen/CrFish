@@ -1,9 +1,9 @@
 name: CrFish
-version: 2.0.0-alpha.4
+version: 2.0.0-alpha.5
 api-version: '1.21.11'
 main: studio.hexnity.CrFish
 author: Xiero
-softdepend: [Geyser-Spigot, floodgate]
+softdepend: [Geyser-Spigot, floodgate, Vault, Essentials]
 commands:
   fish:
     description: Open Angler’s Journey
@@ -13,6 +13,10 @@ permissions:
     default: true
   crfish.sell:
     default: true
+  crfish.convert:
+    default: true
+  crfish.coin.admin:
+    default: op
   crfish.give:
     default: op
   crfish.reload:
@@ -26,6 +30,8 @@ permissions:
       crfish.sell: true
       crfish.npc: true
       crfish.give: true
+      crfish.coin.admin: true
+      crfish.convert: true
       crfish.reload: true
   crfish.auto.1:
     default: op
