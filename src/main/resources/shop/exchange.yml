@@ -1,0 +1,7 @@
+# Optional CrFish coins -> Vault. Requires Vault plus an Economy provider.
+enabled: false
+coins-per-lot: 100
+money-per-lot: 1
+max-coins: 100000
+keep-starting-balance: true
+cooldown-seconds: 5
