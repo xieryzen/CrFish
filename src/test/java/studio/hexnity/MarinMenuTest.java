@@ -1,18 +1,16 @@
 package studio.hexnity;
+import static studio.hexnity.MarinMenu.*;
+import java.util.*;
 public class MarinMenuTest {
  public static void main(String[] args){
-  for(boolean plain:new boolean[]{true,false}){
-   int[] hits=new int[4];
-   for(int n=-999;n<100;n++){
-    int action=MarinMenu.action(plain,n);
-    if(action>=0){assert n>=0&&n<(plain?9:54);hits[action]++;}
-   }
-   for(int i=0;i<4;i++){
-    assert MarinMenu.action(plain,MarinMenu.slot(plain,i))==i;
-    assert hits[i]==(plain?1:7);
-   }
+  Set<Integer> occupied=new HashSet<>();
+  assert HOME_SLOTS.length==15&&DEST.length==15&&EN.length==15&&ID.length==15;
+  for(int i=0;i<15;i++){
+   int slot=HOME_SLOTS[i];
+   assert slot==i/5*18+i%5*2;
+   assert slot+9<54&&occupied.add(slot)&&occupied.add(slot+9);
+   assert EN[i].length()<=5&&ID[i].length()<=5;
   }
-  assert MarinMenu.fit("Mau cari ikan apa hari ini?",27).length()==27;
-  assert MarinMenu.fit("a".repeat(100),14).length()==14;
+  assert DEST[5]==2&&DEST[6]==3&&DEST[8]==17&&DEST[12]==-1;
  }
 }
