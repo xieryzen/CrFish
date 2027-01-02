@@ -365,8 +365,8 @@ final class Journey implements Listener {
  @EventHandler public void drag(InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Page)e.setCancelled(true);}
  @EventHandler public void click(InventoryClickEvent e){
   if(!(e.getView().getTopInventory().getHolder() instanceof Page v))return;
-  e.setCancelled(true);Runnable action=v.actions.get(e.getRawSlot());
-  if(action==null||v.lock||e.getClick()!=ClickType.LEFT||!(e.getWhoClicked() instanceof Player p))return;
+  e.setCancelled(true);Runnable action=v.actions.get(MarinMenu.pageSlot(v.mode,v.simple,e.getRawSlot()));
+  if(action==null||v.lock||(e.getClick()!=ClickType.LEFT&&e.getClick()!=ClickType.RIGHT)||!(e.getWhoClicked() instanceof Player p))return;
   v.lock=true;
   Bukkit.getScheduler().runTask(c,()->{
    if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=v)return;

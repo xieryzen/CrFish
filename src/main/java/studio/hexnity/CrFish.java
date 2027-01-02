@@ -714,26 +714,25 @@ public final class CrFish extends JavaPlugin implements Listener {
         }
         void rackClick(Player p,int n){
             if(selected!=null){
-                if(!plain&&n>=29&&n<=31)n=30;
-                if(!plain&&n>=32&&n<=34)n=32;
+                n=MarinMenu.rodAction(plain,n);
                 if(n==30){selected=null;open(p);return;}
                 if(n!=32)return;
                 Rod r=selected;
-                selected=null;
-                if(rodNamed(r.id())!=r){open(p);return;}
+                if(rodNamed(r.id())!=r){selected=null;open(p);return;}
                 var bag=p.getInventory();int slot=bag.firstEmpty();long bal=balance(p);
                 if(!vaultMode&&bal<r.price())p.sendMessage(tr("funds"));
                 else if(slot<0)p.sendMessage(tr("full"));
                 else{
                     ItemStack purchase=rodItem(r,false,false);
                     if(!change(p,-r.price()))return;
-                    bag.setItem(slot,purchase);
+                    bag.setItem(slot,purchase);selected=null;
+                    p.sendMessage(tr("done")+" • "+r.title()+" • -"+r.price()+" "+tr("coins"));
                     p.playSound(p.getLocation(),"entity.experience_orb.pickup",.6f,1.3f);
                 }
                 open(p);return;
             }
             if(n==49||(!plain&&n>=48&&n<=50)){journey.open(p,0);return;}
-            if(n==45||n==53)rodPage=n==45?0:1;
+            if(n==45&&rodPage>0||n==53&&rodPage==0)rodPage=n==45?0:1;
             else{
                 int x=n%9-2,y=n/9-1;
                 if(x<0||x>=5||y<0||y>=3)return;
@@ -783,16 +782,21 @@ public final class CrFish extends JavaPlugin implements Listener {
     @EventHandler public void drag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Shop)e.setCancelled(true);}
     @EventHandler public void click(org.bukkit.event.inventory.InventoryClickEvent e){
         var top=e.getView().getTopInventory();if(!(top.getHolder() instanceof Shop s))return;e.setCancelled(true);
-        if(s.locked||!(e.getWhoClicked() instanceof Player p)||e.getClick()!=org.bukkit.event.inventory.ClickType.LEFT)return;
+        if(s.locked||!(e.getWhoClicked() instanceof Player p)||s.viewer!=p)return;
+        if(e.getClick()!=org.bukkit.event.inventory.ClickType.LEFT&&e.getClick()!=org.bukkit.event.inventory.ClickType.RIGHT)return;
+        var opened=s.inv;
         int n=e.getRawSlot();if(n<0||n>=54)return;s.locked=true;
         Bukkit.getScheduler().runTask(this,()->{
-          if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=s||s.inv!=top)return;
-          s.locked=false;if(!allowed(p,"use"))return;
+          if(s.inv!=opened)return;
+          s.locked=false;
+          if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=s)return;
+          if(!allowed(p,"use"))return;
           if(s.tab==6){s.rackClick(p,n);return;}
           if(s.tab==0&&!s.detail&&(n==16||n==25)){journey.open(p,2);return;}
           if((s.tab==0&&!s.detail&&(n==10||n==19))||(s.tab==4&&n==31)){s.show(p,6);return;}
-          if(s.tab==3){if(!p.hasPermission("crfish.admin"))return;p.closeInventory();if(n==20&&market!=null)market.admin(p,new String[]{"npc","here"});if(n==22)reload(p);if(n==24)shop(p,false);return;}
-          if(s.tab==4){if(n==20){p.closeInventory();help(p);}if(n==24){p.getPersistentDataContainer().set(hudKey,PersistentDataType.STRING,sizes.get((sizes.indexOf(size(p))+1)%3));s.open(p);}if(n==40||(!s.plain&&n>=39&&n<=41))s.show(p,0);return;}
+          if(s.tab==3){if(!p.hasPermission("crfish.admin")||(n!=20&&n!=22&&n!=24))return;p.closeInventory();if(n==20&&market!=null)market.admin(p,new String[]{"npc","here"});if(n==22)reload(p);if(n==24)shop(p,false);return;}
+          if(s.tab==4){if(n==20){p.closeInventory();help(p);}if(n==22)journey.open(p,1);if(n==24){p.getPersistentDataContainer().set(hudKey,PersistentDataType.STRING,sizes.get((sizes.indexOf(size(p))+1)%3));s.open(p);}if(n==40||(!s.plain&&n>=39&&n<=41))s.show(p,0);return;}
+          if(s.plain&&top.getItem(n)==null)return;
           if(n<9){s.show(p,n/3);return;}
           if(!s.detail&&n>=39&&n<=41){journey.open(p,0);return;}
           if(s.tab==0&&!s.detail&&n>=46&&n<=52){s.show(p,4);return;}
