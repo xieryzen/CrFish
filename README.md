@@ -1,24 +1,35 @@
 <p align="center">
-  <img src="docs/media/legends.svg" width="100%" alt="CrFish 2.0.0 · Living Oceans · Xiero">
+  <img src="docs/media/legends.svg" width="100%" alt="CrFish 2.0.1 · Living Oceans · Xiero">
 </p>
 <p align="center">
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Java.zip"><img src="docs/media/java.svg" width="23%" alt="Unduh ZIP Java"></a>
-  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Crossplay.zip"><img src="docs/media/crossplay.svg" width="23%" alt="Unduh ZIP Crossplay"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Java.zip"><img src="docs/media/java.svg" width="23%" alt="Unduh ZIP Java"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Crossplay.zip"><img src="docs/media/crossplay.svg" width="23%" alt="Unduh ZIP Crossplay"></a>
   &nbsp;
   <a href="docs/PANDUAN.md"><img src="docs/media/guide.svg" width="23%" alt="Panduan lengkap"></a>
   &nbsp;
-  <a href="https://github.com/xieryzen/CrFish/releases/tag/v2.0.0"><img src="docs/media/notes.svg" width="23%" alt="Catatan rilis"></a>
+  <a href="https://github.com/xieryzen/CrFish/releases/tag/v2.0.1"><img src="docs/media/notes.svg" width="23%" alt="Catatan rilis"></a>
 </p>
 
 <p align="center"><strong>40 spesies &nbsp; · &nbsp; 30 joran &nbsp; · &nbsp; 6 mutasi &nbsp; · &nbsp; 12 tema waktu dan cuaca</strong></p>
 <p align="center"><a href="#instalasi">Instalasi</a> &nbsp; / &nbsp; <a href="#bermain">Bermain</a> &nbsp; / &nbsp; <a href="#perintah">Perintah</a> &nbsp; / &nbsp; <a href="#konfigurasi">Konfigurasi</a> &nbsp; / &nbsp; <a href="RODS.md">Katalog joran</a></p>
 
 > [!IMPORTANT]
-> **v2.0.0** untuk Paper 1.21.11 dengan Java 21. JAR dikompilasi memakai definisi API lokal. Pengujian langsung di Paper, klien Java, dan Geyser masih diperlukan.
+> **v2.0.1** untuk Paper 1.21.11 dengan Java 21. JAR dikompilasi memakai definisi API lokal. Pengujian langsung di Paper, klien Java, dan Geyser masih diperlukan.
+
+## Perbaikan GUI · 2.0.1
+
+| Area | Perubahan |
+| --- | --- |
+| Joran | Klik **Back** atau **BUY** di sepanjang tombol baris kelima. Jika saldo kurang atau tas penuh, pilihan joran tetap terbuka. |
+| Menu dan toko | Klik kiri dan kanan didukung. Klik berulang saat aksi masih diproses diabaikan. |
+| Perks dan Autosell | Klik ikon atau label di bawahnya untuk memilih opsi. |
+| Pengaturan | Tombol statistik membuka profil. Klik di area kosong panel admin tidak lagi menutup menu. |
 
 ## Pembaruan otomatis
 
-**Dari alpha ke 2.0.0** pasang sekali secara manual saat server mati. Cadangkan folder dan pack lama. Ganti JAR dan pack sekaligus. Jangan hapus folder `plugins/CrFish`.
+**Dari v2.0.0** cukup perbarui JAR. Pack tetap sama. Jika pembaruan otomatis aktif, tunggu log konfirmasi unduhan lalu restart Paper. Untuk pemasangan manual, matikan server, cadangkan data dan ganti JAR lama. Pastikan hanya ada satu JAR CrFish aktif dan tidak ada pembaruan duplikat di folder update.
+
+**Dari alpha ke 2.0.1** pasang sekali secara manual saat server mati. Cadangkan folder dan pack lama. Ganti JAR dan pack sekaligus. Jangan hapus folder `plugins/CrFish`.
 
 **Mulai 2.0.0** CrFish memeriksa GitHub Latest satu menit setelah startup lalu setiap 6 jam. Hanya tag stabil `vX.Y.Z` yang lebih tinggi dengan JAR dan `SHA256SUMS.txt` yang sesuai akan diproses. Mode ini mempercayai penerbit repositori GitHub. SHA-256 memeriksa integritas unduhan.
 
@@ -28,9 +39,7 @@
 - Edit `plugins/CrFish/updates.yml` dan restart. Gunakan `enabled: false` untuk menghentikan pemeriksaan, `interval-hours: 6` untuk jadwal (1–168 jam), atau `manage-pack: false` untuk mengelola pack sendiri. Jika pembaruan sudah menunggu, pindahkan JAR CrFish dari folder update sebelum restart untuk membatalkannya.
 - Untuk kembali ke versi sebelumnya, matikan server, pindahkan JAR aktif, pulihkan salinan `.jar.bak` sebagai `.jar` beserta pack dan konfigurasi yang sesuai, nonaktifkan update, lalu nyalakan server. Pastikan hanya satu JAR CrFish aktif.
 
-## Market · 2.0.0
-
-**[Panduan upgrade, saldo dan tempo](docs/MARKET.md)** · Ganti JAR dan resource pack bersamaan. Tiga halaman pasar menampilkan 13, 14 dan 13 ikan. Setiap tombol menu utama bisa diklik dari ikon sampai ujung tulisan.
+**[Panduan upgrade, saldo dan tempo](docs/MARKET.md)** · Tiga halaman pasar menampilkan 13, 14 dan 13 ikan. Setiap tombol menu utama bisa diklik dari ikon sampai ujung tulisan.
 
 <p align="center"><img src="docs/media/journey.png" width="36%" alt="Menu kios CrFish"> &nbsp; <img src="docs/media/reel.gif" width="55%" alt="Simulasi dua ronde memancing"></p>
 
@@ -49,7 +58,7 @@ Klik Marin untuk membuka menu 54 slot yang sama dengan `/fish` setelah sapaan. K
 
 ## Living Oceans
 
-**[Panduan 12 event dan panel admin](docs/OCEANS.md)** · [JAR](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0.jar) · [Java Pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Java-Pack.zip)
+**[Panduan 12 event dan panel admin](docs/OCEANS.md)** · [JAR](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1.jar) · [Java Pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Java-Pack.zip)
 
 Marin menunggu penempatan admin pada instalasi baru. Lokasi lama tetap tersimpan sampai admin memakai `/fish npc remove`. Event berjalan otomatis per dunia. Atur mode AUTO, MANUAL atau DISABLED melalui panel.
 
@@ -90,9 +99,9 @@ Harga jual mengikuti berat dan harga pasar per jam. Golden memberi pengali ×2, 
 
 | Server | Paket | Port tambahan dengan pack bawaan |
 | --- | --- | --- |
-| Java saja | [Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Java.zip) | **1** untuk CrFish |
-| Java + Bedrock sudah aktif | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Crossplay.zip) | **1** untuk CrFish |
-| Menambahkan Bedrock pada server Java | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Crossplay.zip) | **2** untuk CrFish dan Geyser di mesin yang sama |
+| Java saja | [Java](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Java.zip) | **1** untuk CrFish |
+| Java + Bedrock sudah aktif | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Crossplay.zip) | **1** untuk CrFish |
+| Menambahkan Bedrock pada server Java | [Crossplay](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Crossplay.zip) | **2** untuk CrFish dan Geyser di mesin yang sama |
 
 > [!IMPORTANT]
 > **CrFish memakai satu port TCP tambahan** untuk pack Java, default `8127`. Jika port ini sudah dialokasikan, gunakan kembali. URL HTTPS eksternal menghilangkan kebutuhan port pack lokal. Geyser NetherNet memakai nomor port terpisah, contoh `19132/TCP + UDP`. Paket Crossplay tidak menyertakan Geyser, Floodgate atau ViaVersion.
@@ -102,7 +111,7 @@ Harga jual mengikuti berat dan harga pasar per jam. Golden memberi pengali ×2, 
 3. Buka [panduan port, firewall dan Geyser](docs/INSTALASI.md). Sesuaikan `plugins/CrFish/pack/delivery.yml` dengan allocation hosting. Restart penuh.
 4. Terima pack di Java dan jalankan `/fish`. Gunakan `/fish npc spawn` untuk menempatkan Marin.
 
-[Source + pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Source.zip) · [SHA256SUMS](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/SHA256SUMS.txt)
+[Source + pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Source.zip) · [SHA256SUMS](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/SHA256SUMS.txt)
 
 ## Perintah
 
@@ -168,14 +177,14 @@ Semua jalur berikut berada di `plugins/CrFish/`. File baru dibuat saat server me
 <details>
 <summary><strong>Build dan pengujian lokal</strong></summary>
 
-Unduh [arsip source beserta pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.0/CrFish-2.0.0-Source.zip). Ekstrak, lalu jalankan dengan JDK 21 dan Maven.
+Unduh [arsip source beserta pack](https://github.com/xieryzen/CrFish/releases/download/v2.0.1/CrFish-2.0.1-Source.zip). Ekstrak, lalu jalankan dengan JDK 21 dan Maven.
 
 ```bash
 mvn clean package
 bash test.sh "$PWD/CrFish-Pack.zip"
 ```
 
-Build ini melewati 18 tes lokal dan pemeriksaan bytecode 40 class. Pengujian simulasi mencakup demo, klaim hadiah, tahapan boss, dan navigasi menu. Periksa kembali posisi tali, penyimpanan tas setelah restart, tampilan pack, dan performa dengan beberapa pemain sebelum dipakai di server utama.
+Build ini melewati 19 tes lokal dan pemeriksaan bytecode 41 class. Pengujian simulasi mencakup demo, klaim hadiah, tahapan boss, dan navigasi menu. Periksa kembali posisi tali, penyimpanan tas setelah restart, tampilan pack, dan performa dengan beberapa pemain sebelum dipakai di server utama.
 
 </details>
 
