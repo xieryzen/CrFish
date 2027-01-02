@@ -17,6 +17,6 @@
 <path stroke="#0e2a40" stroke-width="4" fill="none" d="M758 88l10 5 10-5m-49 20 9 5 9-5m44-40 8 4 8-4"/>
 <use href="#star" x="587" y="75"/><use href="#star" x="999" y="54"/><use href="#star" x="697" y="35"/><use href="#star" x="1155" y="95"/>
 <rect width="1200" height="324" fill="url(#shade)"/>
-<g font-family="Verdana, sans-serif" font-weight="700"><text x="68" y="70" font-size="16" fill="#75e7d7" letter-spacing="5">XIERO  /  JAVA EDITION</text><text x="61" y="176" font-size="113" fill="#fff2d7" letter-spacing="-5">CrFish</text><text x="69" y="228" font-size="28" fill="#ffcf83" letter-spacing="5">LIVING OCEANS</text><text x="70" y="273" font-size="17" fill="#aacbd9" letter-spacing="2">PAPER 1.21.11    ·    JAVA 21    ·    2.0.0</text></g>
+<g font-family="Verdana, sans-serif" font-weight="700"><text x="68" y="70" font-size="16" fill="#75e7d7" letter-spacing="5">XIERO  /  JAVA EDITION</text><text x="61" y="176" font-size="113" fill="#fff2d7" letter-spacing="-5">CrFish</text><text x="69" y="228" font-size="28" fill="#ffcf83" letter-spacing="5">LIVING OCEANS</text><text x="70" y="273" font-size="17" fill="#aacbd9" letter-spacing="2">PAPER 1.21.11    ·    JAVA 21    ·    2.0.1</text></g>
 <rect x="12" y="12" width="1176" height="300" fill="none" stroke="#e2b97a" stroke-opacity=".54"/>
 </svg>
