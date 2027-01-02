@@ -1,7 +1,11 @@
-# CrFish 2.0.0 · Market
+# CrFish 2.0.1 · Market
 **Xiero · Paper 1.21.11 · Java 21**
 
 ## Update
+
+**Dari v2.0.0** cukup perbarui JAR. Pack tetap sama. Jika pembaruan otomatis aktif, tunggu log konfirmasi unduhan lalu restart Paper. Untuk pemasangan manual, matikan server, cadangkan data dan ganti JAR lama. Pastikan hanya ada satu JAR CrFish aktif dan tidak ada pembaruan duplikat di folder update.
+
+### Dari versi alpha
 1. Stop server. Cadangkan data pemain, JAR dan plugins/CrFish. Pindahkan JAR CrFish lama ke luar plugins.
 2. Upload ZIP Pterodactyl ke /home/container dan pilih Unarchive. Pastikan hanya satu JAR CrFish. Timpa pack lama dan biarkan plugins/CrFish/pack/CrFish-Pack.zip berupa ZIP.
 3. Jika memakai CDN, unggah pack baru, ganti external-url di pack/delivery.yml lalu restart. Jika memakai host bawaan, buka port TCP sesuai pengaturan (bawaan 8127).
@@ -10,7 +14,9 @@
 
 ## Pembaruan otomatis
 
-**Dari alpha ke 2.0.0** pasang sekali secara manual saat server mati. Cadangkan folder dan pack lama. Ganti JAR dan pack sekaligus. Jangan hapus folder `plugins/CrFish`.
+**Dari v2.0.0** cukup perbarui JAR. Pack tetap sama. Jika pembaruan otomatis aktif, tunggu log konfirmasi unduhan lalu restart Paper. Untuk pemasangan manual, matikan server, cadangkan data dan ganti JAR lama. Pastikan hanya ada satu JAR CrFish aktif dan tidak ada pembaruan duplikat di folder update.
+
+**Dari alpha ke 2.0.1** pasang sekali secara manual saat server mati. Cadangkan folder dan pack lama. Ganti JAR dan pack sekaligus. Jangan hapus folder `plugins/CrFish`.
 
 **Mulai 2.0.0** CrFish memeriksa GitHub Latest satu menit setelah startup lalu setiap 6 jam. Hanya tag stabil `vX.Y.Z` yang lebih tinggi dengan JAR dan `SHA256SUMS.txt` yang sesuai akan diproses. Mode ini mempercayai penerbit repositori GitHub. SHA-256 memeriksa integritas unduhan.
 

@@ -1,4 +1,4 @@
-# CrFish 2.0.0 · Living Oceans
+# CrFish 2.0.1 · Living Oceans
 
 **Xiero** · Paper 1.21.11 · Java 21 · NPC Marin bawaan
 
@@ -99,6 +99,6 @@ Gunakan kembali versi Java pack yang disertakan. Restart setelah perubahan jarin
 
 ## Validasi
 
-18 tes Java, pemeriksaan bytecode 40 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
+19 tes Java, pemeriksaan bytecode 41 class, uji mock menu, demo, klaim, tahap boss, simpan dan baca klasemen. Pengujian game, Geyser, penyimpanan tas setelah restart dan beban ramai masih diperlukan. Efek Divine menggunakan judul dan model berputar. Kamera pemain tetap bebas. Notifikasi memakai title dan action bar.
 
 Untuk kompilasi terhadap API Paper asli, jalankan `mvn clean package` memakai JDK 21 pada folder source, lalu `bash test.sh "$PWD/CrFish-Pack.zip"`. Pack dikirim terpisah dari isi JAR dan disertakan di arsip source.
